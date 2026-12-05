@@ -1,0 +1,122 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ContactForm from '@/components/ContactForm';
+import {
+  buildWhatsappUrl,
+  getAllProducts,
+  getHomeContent,
+  getSiteConfig,
+} from '@/lib/content';
+
+const [home, siteConfig, allProducts] = await Promise.all([
+  getHomeContent(),
+  getSiteConfig(),
+  getAllProducts(),
+]);
+
+const whatsappUrl = buildWhatsappUrl(
+  siteConfig.telefonoWhatsapp,
+  siteConfig.mensajeWhatsapp
+);
+
+const visibleProducts = home.mostrarProximosLanzamientos
+  ? allProducts
+  : allProducts.filter((p) => p.estado === 'disponible');
+
+const productOptions = [
+  { slug: 'desarrollo-a-medida', nombre: 'Proyecto de software a medida / Consultoría' },
+  ...visibleProducts.map((p) => ({
+    slug: p.slug,
+    nombre: p.estado === 'disponible' ? p.nombre : `${p.nombre} (Próximamente)`,
+  })),
+];
+---
+
+<BaseLayout
+  title="Contacto"
+  description={`Ponte en contacto con ${siteConfig.nombreMarca} para conocer nuestros productos de software o coordinar una presentación.`}
+  currentPath="/contacto"
+>
+  <section class="ec-subpage-atmosphere border-b border-hairline">
+    <div class="relative z-10 mx-auto max-w-6xl px-4 pt-28 pb-12 sm:px-6 sm:pt-34 sm:pb-16 lg:px-8">
+      <h1 class="ec-hero-title font-display text-3xl font-bold sm:text-4xl lg:text-[2.6rem]">
+        Contacto
+      </h1>
+      <p class="mt-3.5 max-w-2xl text-base leading-relaxed text-ink-muted">
+        Si necesitas desarrollar una plataforma a medida, evaluar AgilizaTuMatrícula o Pequeños pasos, o conversar sobre un proceso que quieras digitalizar, escríbenos por el formulario o usa nuestros canales directos.
+      </p>
+    </div>
+  </section>
+
+  <section class="ec-band-abyss">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <ContactForm
+            client:load
+            provider={siteConfig.proveedorFormulario}
+            endpointOrKey={siteConfig.endpointOClaveFormulario || ''}
+            contactEmail={siteConfig.correo || ''}
+            whatsappPhone={siteConfig.telefonoWhatsapp || ''}
+            productOptions={productOptions}
+          />
+        </div>
+
+        <aside class="space-y-6 lg:col-span-5">
+          <div class="ec-glass-panel rounded-2xl p-6 sm:p-7">
+            <h2 class="font-display text-lg font-bold text-ink">Canales directos</h2>
+            <p class="mt-1.5 text-sm text-ink-muted">
+              Atención directa del equipo fundador y técnico de {siteConfig.nombreMarca}.
+            </p>
+
+            <dl class="mt-6 divide-y divide-hairline text-sm">
+              {siteConfig.correo && (
+                <div class="py-4 first:pt-0">
+                  <dt class="text-xs font-medium text-ink-subtle">Correo electrónico</dt>
+                  <dd class="mt-1">
+                    <a
+                      href={`mailto:${siteConfig.correo}`}
+                      class="font-medium text-ink hover:text-corona-bright transition-colors"
+                    >
+                      {siteConfig.correo}
+                    </a>
+                  </dd>
+                </div>
+              )}
+
+              {siteConfig.telefonoWhatsapp && (
+                <div class="py-4">
+                  <dt class="text-xs font-medium text-ink-subtle">WhatsApp comercial</dt>
+                  <dd class="mt-2">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="ec-btn ec-btn-corona inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium"
+                    >
+                      Abrir conversación en WhatsApp
+                    </a>
+                  </dd>
+                </div>
+              )}
+
+              {siteConfig.ubicacion && (
+                <div class="py-4">
+                  <dt class="text-xs font-medium text-ink-subtle">Cobertura</dt>
+                  <dd class="mt-1 text-ink-muted">{siteConfig.ubicacion}</dd>
+                </div>
+              )}
+
+              {siteConfig.horarioAtencion && (
+                <div class="pt-4">
+                  <dt class="text-xs font-medium text-ink-subtle">Horario de respuesta</dt>
+                  <dd class="mt-1 text-ink-muted">{siteConfig.horarioAtencion}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

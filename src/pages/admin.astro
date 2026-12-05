@@ -1,0 +1,22 @@
+---
+// Redirección amigable desde /admin hacia el panel autoadministrable de Keystatic
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content="0;url=/keystatic" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Redirigiendo al panel administrativo — EclipseCode</title>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 2rem; color: #0B1526; background: #F7F8FA;">
+    <p>
+      Redirigiendo al panel de administración... Si no avanza automáticamente,
+      <a href="/keystatic" style="color: #1E40AF;">haz clic aquí para abrir Keystatic</a>.
+    </p>
+    <script is:inline>
+      window.location.replace('/keystatic');
+    </script>
+  </body>
+</html>

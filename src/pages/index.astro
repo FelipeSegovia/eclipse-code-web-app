@@ -1,0 +1,379 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ClientIterationCycle from '@/components/ClientIterationCycle';
+import ProductSpotlight from '@/components/ProductSpotlight.astro';
+import ProductCatalogGrid from '@/components/ProductCatalogGrid';
+import UpcomingLinesTable from '@/components/UpcomingLinesTable.astro';
+import {
+  getCategories,
+  getHomeContent,
+  getLiveProducts,
+  getSiteConfig,
+  getUpcomingProducts,
+} from '@/lib/content';
+
+const [home, siteConfig, liveProducts, upcomingProducts, categories] =
+  await Promise.all([
+    getHomeContent(),
+    getSiteConfig(),
+    getLiveProducts(),
+    getUpcomingProducts(),
+    getCategories(),
+  ]);
+
+const flagship = liveProducts[0] ?? null;
+const hasMultipleLiveProducts = liveProducts.length >= 2;
+const showUpcoming = Boolean(home.mostrarProximosLanzamientos && upcomingProducts.length > 0);
+---
+
+<BaseLayout title={siteConfig.nombreMarca} description={siteConfig.descripcionSeo} currentPath="/">
+  {/* Hero — Centered Atmospheric Eclipse & Horizontal Engineering Capabilities Panel */}
+  <section class="ec-eclipse-stage border-b border-hairline" data-eclipse-stage>
+    <div class="ec-eclipse-orb" aria-hidden="true">
+      <div class="ec-eclipse-corona" />
+      <div class="ec-eclipse-core" />
+      <div class="ec-eclipse-glint" />
+    </div>
+    <div class="ec-eclipse-horizon" aria-hidden="true" />
+
+    <div class="relative z-10 mx-auto max-w-6xl px-4 pt-26 pb-16 sm:px-6 sm:pt-30 sm:pb-20 lg:px-8 lg:pt-31 lg:pb-22">
+      {/* Centered Hero Copy over the Eclipse Core */}
+      <div class="ec-hero-copy mx-auto max-w-4xl text-center">
+        <div class="ec-glass-pill mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-ink">
+          <svg class="h-3.5 w-3.5 text-corona-bright" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.5L13.5 4.7V11.3L8 14.5L2.5 11.3V4.7L8 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+            <circle cx="8" cy="8" r="2" fill="currentColor" />
+          </svg>
+          <span>{siteConfig.eslogan}</span>
+        </div>
+
+        <h1 class="ec-hero-title mt-6 font-display text-3xl font-bold leading-[1.08] tracking-[-0.03em] sm:text-5xl lg:text-[3.45rem]">
+          {home.heroTitulo}
+        </h1>
+
+        <p class="mx-auto mt-5 max-w-[60ch] text-sm leading-relaxed text-ink-muted sm:text-base lg:text-[1.0625rem]">
+          {home.heroSubtitulo}
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+          <a
+            href="/contacto"
+            class="ec-btn ec-btn-white inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
+          >
+            <span>{home.heroBotonPrimario}</span>
+            <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+
+          <a
+            href="/productos"
+            class="ec-btn ec-btn-glass inline-flex items-center rounded-xl px-6 py-3 text-sm font-medium"
+          >
+            {home.heroBotonSecundario}
+          </a>
+        </div>
+      </div>
+
+      {/* Single Horizontal Frosted Glass Panel: What We Build */}
+      {home.heroServicios && home.heroServicios.length > 0 && (
+        <div class="ec-hero-frame mx-auto mt-12 max-w-5xl lg:mt-14">
+          <div class="ec-glass-panel overflow-hidden rounded-2xl">
+            <div class="ec-glass-strip flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-6 py-3.5 sm:px-7">
+              <p class="font-display text-sm font-semibold text-ink">
+                {home.heroServiciosTitulo || 'Qué construimos'}
+              </p>
+              <p class="text-xs text-ink-subtle">
+                Ingeniería a medida · Trato directo
+              </p>
+            </div>
+
+            <div class="grid divide-y divide-hairline md:grid-cols-3 md:divide-x md:divide-y-0">
+              {home.heroServicios.map((service) => (
+                <div class="p-6 sm:p-7">
+                  <div class="mb-3.5 h-1 w-7 rounded-full bg-gradient-to-r from-corona-bright to-steel/60" aria-hidden="true" />
+                  <h2 class="font-display text-base font-semibold leading-snug text-ink sm:text-[1.0625rem]">
+                    {service.titulo}
+                  </h2>
+                  <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+                    {service.descripcion}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {liveProducts.length > 0 && (
+              <div class="ec-glass-strip flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-6 py-3.5 sm:px-7">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="text-ink-subtle">Productos propios en operación:</span>
+                  {liveProducts.map((product) =>
+                    product.urlExterna ? (
+                      <a
+                        href={product.urlExterna}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ec-glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-ink transition-colors hover:border-corona/45 hover:text-corona-bright"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-corona-bright" aria-hidden="true" />
+                        <span>{product.nombre}</span>
+                        <svg class="ec-external-arrow h-3 w-3 text-corona-bright" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </a>
+                    ) : (
+                      <a
+                        href={`/productos/${product.slug}`}
+                        class="ec-glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-ink transition-colors hover:border-corona/45 hover:text-corona-bright"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-corona-bright" aria-hidden="true" />
+                        <span>{product.nombre}</span>
+                      </a>
+                    )
+                  )}
+                </div>
+
+                <a
+                  href="/productos"
+                  class="inline-flex items-center gap-1 text-xs font-medium text-corona-bright transition-colors hover:text-ink"
+                >
+                  <span>Ver catálogo</span>
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {/* Client Delivery Methodology — 4-Stage Specification-First Workflow */}
+  {home.metodologiaEtapas && home.metodologiaEtapas.length > 0 && (
+    <section class="ec-band-abyss border-b border-hairline">
+      <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div class="max-w-2xl">
+            <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+              {home.metodologiaTitulo}
+            </h2>
+            {home.metodologiaSubtitulo && (
+              <p class="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">
+                {home.metodologiaSubtitulo}
+              </p>
+            )}
+          </div>
+          <a
+            href="/contacto"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-corona-bright hover:text-ink transition-colors"
+          >
+            <span>Conversar sobre tu proyecto</span>
+            <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="mt-10">
+          <ClientIterationCycle
+            client:idle
+            stages={home.metodologiaEtapas.map((step) => ({
+              titulo: step.titulo,
+              descripcion: step.descripcion,
+            }))}
+          />
+        </div>
+      </div>
+    </section>
+  )}
+
+  {/* Adaptive Product Section: Spotlight for 1 product, Filterable Grid for 2+ */}
+  <section class="bg-void border-b border-hairline">
+    <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+            {hasMultipleLiveProducts ? 'Productos disponibles' : 'Producto disponible hoy'}
+          </h2>
+          <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+            {hasMultipleLiveProducts
+              ? 'Explora nuestras plataformas activas y accede directamente al sitio de cada solución.'
+              : 'Conoce nuestra primera plataforma en producción, diseñada para resolver el proceso de matrícula escolar de punta a punta.'}
+          </p>
+        </div>
+        <a
+          href="/productos"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-corona-bright hover:text-ink transition-colors"
+        >
+          <span>Ver catálogo completo</span>
+          <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="mt-9">
+        {hasMultipleLiveProducts ? (
+          <ProductCatalogGrid
+            client:idle
+            products={liveProducts}
+            categories={categories}
+            showSearch={false}
+          />
+        ) : flagship ? (
+          <ProductSpotlight product={flagship} headingLevel="h3" />
+        ) : (
+          <div class="ec-glass-panel rounded-2xl p-8 text-sm text-ink-muted">
+            Publica tu primer producto desde el panel administrativo en <a href="/admin" class="font-medium text-corona-bright underline">/admin</a>.
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {/* Optional Upcoming Product Lines — Frosted Glass Ledger */}
+  {showUpcoming && (
+    <section class="ec-band-abyss border-b border-hairline">
+      <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+            {home.proximosTitulo}
+          </h2>
+          {home.proximosSubtitulo && (
+            <p class="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">
+              {home.proximosSubtitulo}
+            </p>
+          )}
+        </div>
+
+        <div class="mt-9">
+          <UpcomingLinesTable items={upcomingProducts} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  {/* Engineering Pillars — Unified Frosted Glass Architecture Panel */}
+  {home.pilares && home.pilares.length > 0 && (
+    <section class={`${showUpcoming ? 'bg-void' : 'ec-band-abyss'} border-b border-hairline`}>
+      <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+            {home.pilaresTitulo}
+          </h2>
+          {home.pilaresSubtitulo && (
+            <p class="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">
+              {home.pilaresSubtitulo}
+            </p>
+          )}
+        </div>
+
+        <div class="ec-glass-panel mt-10 grid divide-y divide-hairline overflow-hidden rounded-2xl md:grid-cols-3 md:divide-x md:divide-y-0">
+          {home.pilares.map((pillar) => (
+            <div class="p-7 sm:p-8">
+              <div class="mb-4 h-1.5 w-8 rounded-full bg-gradient-to-r from-corona-bright to-steel/60" aria-hidden="true" />
+              <h3 class="font-display text-lg font-semibold text-ink">
+                {pillar.titulo}
+              </h3>
+              <p class="mt-3 text-sm leading-relaxed text-ink-muted">
+                {pillar.descripcion}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {/* Closing Glass CTA Band */}
+  <section class={showUpcoming ? 'ec-band-abyss' : 'bg-void'}>
+    <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
+      <div class="ec-glass-cta flex flex-col justify-between gap-8 rounded-2xl p-8 sm:p-11 lg:flex-row lg:items-center">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+            {home.ctaTitulo}
+          </h2>
+          {home.ctaDescripcion && (
+            <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+              {home.ctaDescripcion}
+            </p>
+          )}
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-3">
+          <a
+            href="/contacto"
+            class="ec-btn ec-btn-white inline-flex items-center rounded-xl px-5 py-3 text-sm font-semibold"
+          >
+            {home.ctaBotonTexto}
+          </a>
+          <a
+            href="/nosotros"
+            class="ec-btn ec-btn-glass inline-flex items-center rounded-xl px-5 py-3 text-sm font-medium"
+          >
+            Conocer EclipseCode
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      let cleanupEclipse = null;
+
+      function initEclipseVisibility() {
+        if (cleanupEclipse) {
+          cleanupEclipse();
+          cleanupEclipse = null;
+        }
+
+        const stage = document.querySelector('[data-eclipse-stage]');
+        if (!stage) return;
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let inViewport = true;
+
+        const syncPaused = () => {
+          const paused = reducedMotion || document.hidden || !inViewport;
+          stage.dataset.eclipsePaused = paused ? 'true' : 'false';
+        };
+
+        let observer = null;
+        if ('IntersectionObserver' in window) {
+          observer = new IntersectionObserver(
+            (entries) => {
+              inViewport = Boolean(entries[0]?.isIntersecting);
+              syncPaused();
+            },
+            { threshold: 0.02 }
+          );
+          observer.observe(stage);
+        }
+
+        const onVisibility = () => syncPaused();
+        document.addEventListener('visibilitychange', onVisibility);
+        syncPaused();
+
+        cleanupEclipse = () => {
+          observer?.disconnect();
+          document.removeEventListener('visibilitychange', onVisibility);
+        };
+      }
+
+      if (!window.__ecEclipseListenersAdded) {
+        window.__ecEclipseListenersAdded = true;
+        document.addEventListener('astro:page-load', initEclipseVisibility);
+        document.addEventListener('astro:before-swap', () => {
+          if (cleanupEclipse) {
+            cleanupEclipse();
+            cleanupEclipse = null;
+          }
+        });
+      }
+
+      initEclipseVisibility();
+    })();
+  </script>
+</BaseLayout>

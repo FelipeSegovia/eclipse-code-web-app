@@ -1,0 +1,40 @@
+heroTitulo: Software a medida y productos propios para operar sin fricción.
+heroSubtitulo: En EclipseCode diseñamos y construimos plataformas web a medida para instituciones y empresas, con trato directo desde el primer día. Nuestros productos propios —AgilizaTuMatrícula y Pequeños pasos— respaldan cómo trabajamos.
+heroBotonPrimario: Conversar sobre tu proyecto
+heroBotonSecundario: Ver productos propios
+heroServiciosTitulo: Qué construimos
+heroServicios:
+  - titulo: Aplicaciones web y portales
+    descripcion: Plataformas diseñadas a la medida de tus clientes, equipos o instituciones, claras y rápidas de usar desde celular o computador.
+  - titulo: Sistemas internos y automatización
+    descripcion: Reemplazamos planillas dispersas, chats manuales y doble digitación por flujos ordenados, trazables y con permisos claros por rol.
+  - titulo: Integraciones y modernización
+    descripcion: Conectamos tus herramientas actuales, ordenamos sistemas heredados y evolucionamos plataformas existentes sin detener tu operación.
+metodologiaTitulo: Avanzamos contigo, iteración a iteración
+metodologiaSubtitulo: No desaparecemos meses para entregarte algo cerrado al final. Nos involucramos en tu negocio y tu objetivo, mostrando avances reales en ciclos cortos para que seas parte activa de cada decisión.
+metodologiaEtapas:
+  - titulo: Entendemos tu negocio y objetivo
+    descripcion: Partimos escuchando cómo operas hoy y qué resultado necesitas lograr. Tu meta comercial guía cada decisión técnica desde el primer día.
+  - titulo: Priorizamos el siguiente avance contigo
+    descripcion: Acordamos juntos qué aporta más valor ahora y dejamos claro qué se construye en este ciclo, para que siempre sepas hacia dónde vamos.
+  - titulo: Construimos con avances visibles
+    descripcion: En ciclos cortos ves pantallas y flujos reales funcionando para que nunca trabajes a ciegas. Cada avance es tangible y fácil de revisar.
+  - titulo: Probamos, ajustamos y volvemos a iterar
+    descripcion: Recogemos tu mirada y la de tu equipo sobre el uso real, afinamos lo necesario y abrimos el siguiente ciclo hasta alcanzar lo que tu operación necesita.
+  - titulo: Producto en marcha y acompañamiento
+    descripcion: Cuando validamos juntos que el producto cumple tu objetivo, cerramos el ciclo saliendo a producción con tu equipo capacitado y soporte directo para que opere con tranquilidad.
+mostrarProximosLanzamientos: false
+proximosTitulo: Próximas líneas en desarrollo
+proximosSubtitulo: Además de proyectos a medida, seguimos ampliando nuestro catálogo propio. Estas son las siguientes líneas que estamos preparando en EclipseCode.
+pilaresTitulo: Por qué trabajar con EclipseCode
+pilaresSubtitulo: Aplicamos la misma disciplina de ingeniería que sostiene nuestros productos propios en cada proyecto que desarrollamos para clientes.
+pilares:
+  - titulo: Implementación sin fricción
+    descripcion: Plataformas claras que el personal administrativo y los clientes finales entienden desde la primera sesión, sin meses de capacitación.
+  - titulo: Arquitectura preparada para picos de uso
+    descripcion: Diseñamos sistemas confiables para momentos de alta demanda, como períodos de admisión escolar, agendas diarias o campañas de venta masiva.
+  - titulo: Acompañamiento directo del equipo
+    descripcion: Hablas directamente con quienes diseñan, construyen y mantienen el software. Evolucionamos cada solución a partir del uso real.
+ctaTitulo: ¿Tienes un proceso que necesita software claro y confiable?
+ctaDescripcion: Cuéntanos qué operación quieres ordenar o revisa nuestros productos listos para implementar. Conversamos directo sobre alcance, viabilidad y próximos pasos.
+ctaBotonTexto: Ir a contacto

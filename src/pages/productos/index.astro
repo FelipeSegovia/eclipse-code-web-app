@@ -1,0 +1,88 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductSpotlight from '@/components/ProductSpotlight.astro';
+import ProductCatalogGrid from '@/components/ProductCatalogGrid';
+import UpcomingLinesTable from '@/components/UpcomingLinesTable.astro';
+import {
+  getCategories,
+  getHomeContent,
+  getLiveProducts,
+  getUpcomingProducts,
+} from '@/lib/content';
+
+const [home, liveProducts, upcomingProducts, categories] = await Promise.all([
+  getHomeContent(),
+  getLiveProducts(),
+  getUpcomingProducts(),
+  getCategories(),
+]);
+
+const hasMultipleLive = liveProducts.length >= 2;
+const showUpcoming = Boolean(home.mostrarProximosLanzamientos && upcomingProducts.length > 0);
+---
+
+<BaseLayout
+  title="Productos"
+  description="Catálogo de productos de software desarrollados por EclipseCode: plataformas educativas, SaaS, e-commerce y aplicaciones."
+  currentPath="/productos"
+>
+  <section class="ec-subpage-atmosphere border-b border-hairline">
+    <div class="relative z-10 mx-auto max-w-6xl px-4 pt-28 pb-12 sm:px-6 sm:pt-34 sm:pb-16 lg:px-8">
+      <h1 class="ec-hero-title font-display text-3xl font-bold sm:text-4xl lg:text-[2.6rem]">
+        Catálogo de productos
+      </h1>
+      <p class="mt-3.5 max-w-2xl text-base leading-relaxed text-ink-muted">
+        {showUpcoming
+          ? 'Cada producto de EclipseCode cuenta con su propia plataforma web y evoluciona de forma independiente. Revisa las soluciones disponibles hoy y las líneas que sumaremos próximamente.'
+          : 'Cada producto de EclipseCode cuenta con su propia plataforma web y evoluciona de forma independiente. Revisa nuestras soluciones disponibles hoy.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="ec-band-abyss border-b border-hairline">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
+      <div class="mb-7 flex items-center justify-between gap-4">
+        <h2 class="font-display text-xl font-bold text-ink sm:text-2xl">
+          {hasMultipleLive ? 'Plataformas disponibles' : 'Disponible ahora'}
+        </h2>
+        <span class="ec-glass-chip rounded-full px-3 py-1 text-xs font-medium text-ink-muted">
+          {liveProducts.length} {liveProducts.length === 1 ? 'producto activo' : 'productos activos'}
+        </span>
+      </div>
+
+      {hasMultipleLive ? (
+        <ProductCatalogGrid
+          client:load
+          products={liveProducts}
+          categories={categories}
+          showSearch={true}
+        />
+      ) : liveProducts[0] ? (
+        <ProductSpotlight product={liveProducts[0]} headingLevel="h3" />
+      ) : (
+        <div class="ec-glass-panel rounded-2xl p-8 text-sm text-ink-muted">
+          Aún no hay productos marcados como disponibles. Puedes publicarlos desde <a href="/admin" class="font-medium text-corona-bright underline">/admin</a>.
+        </div>
+      )}
+    </div>
+  </section>
+
+  {showUpcoming && (
+    <section class="bg-void">
+      <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-xl font-bold text-ink sm:text-2xl">
+            Próximos lanzamientos y líneas en diseño
+          </h2>
+          <p class="mt-2.5 text-sm leading-relaxed text-ink-muted">
+            Cuando cada línea salga a producción se integrará automáticamente al catálogo principal con su filtro de categoría.
+          </p>
+        </div>
+
+        <div class="mt-8">
+          <UpcomingLinesTable items={upcomingProducts} />
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

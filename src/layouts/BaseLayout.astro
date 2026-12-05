@@ -1,0 +1,373 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@/styles/global.css';
+import BrandLogo from '@/components/BrandLogo.astro';
+import { getSiteConfig, buildWhatsappUrl } from '@/lib/content';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const { title, description, currentPath = Astro.url.pathname } = Astro.props;
+const siteConfig = await getSiteConfig();
+
+const metaDescription = description || siteConfig.descripcionSeo;
+const fullTitle =
+  title === siteConfig.nombreMarca
+    ? `${siteConfig.nombreMarca} — ${siteConfig.eslogan}`
+    : `${title} | ${siteConfig.nombreMarca}`;
+
+const whatsappUrl = buildWhatsappUrl(
+  siteConfig.telefonoWhatsapp,
+  siteConfig.mensajeWhatsapp
+);
+
+const navLinks = [
+  { href: '/', label: 'Inicio' },
+  { href: '/productos', label: 'Productos' },
+  { href: '/nosotros', label: 'Nosotros' },
+  { href: '/contacto', label: 'Contacto' },
+];
+
+const isActive = (href: string) =>
+  href === '/'
+    ? currentPath === '/'
+    : currentPath === href || currentPath.startsWith(`${href}/`);
+---
+
+<!doctype html>
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#04080E" />
+    <script is:inline>
+      (function () {
+        const readTheme = () => {
+          try {
+            const saved = localStorage.getItem('ec-theme');
+            if (saved === 'light' || saved === 'dark') return saved;
+          } catch {}
+          return 'dark';
+        };
+
+        const applyTheme = (doc, theme) => {
+          doc.documentElement.dataset.theme = theme;
+          const meta = doc.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#F2F4F8' : '#04080E');
+        };
+
+        applyTheme(document, readTheme());
+
+        if (!window.__ecThemeSwapBound) {
+          window.__ecThemeSwapBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            applyTheme(event.newDocument, readTheme());
+          });
+        }
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen flex flex-col bg-void text-ink">
+    <a
+      href="#contenido-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-corona-deep focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      Ir al contenido principal
+    </a>
+
+    {/* Floating Frosted Glass Navbar */}
+    <header class="fixed inset-x-0 top-0 z-50 px-4 pt-3.5 sm:px-6 lg:px-8">
+      <div class="ec-glass-nav mx-auto max-w-6xl rounded-2xl">
+        <div class="flex h-15 items-center justify-between px-4 sm:px-5">
+          <a
+            href="/"
+            class="ec-brand-link rounded-lg focus-visible:outline-offset-4"
+            aria-label={`Inicio de ${siteConfig.nombreMarca}`}
+          >
+            <BrandLogo name={siteConfig.nombreMarca} />
+          </a>
+
+          <nav class="hidden md:flex items-center gap-1" aria-label="Navegación principal">
+            {navLinks.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <a
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  class={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-150 ${
+                    active
+                      ? 'text-corona-bright'
+                      : 'text-ink-muted hover:text-ink hover:bg-ink/[0.05]'
+                  }`}
+                >
+                  {active && (
+                    <span
+                      class="h-1.5 w-1.5 rounded-full bg-corona-bright shadow-[0_0_8px_rgba(244,197,106,0.75)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{link.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          <div class="hidden md:flex items-center gap-2.5">
+            <button
+              type="button"
+              data-theme-toggle
+              class="ec-btn ec-glass-chip inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted transition-colors hover:border-corona/45 hover:text-ink"
+              aria-label="Cambiar a tema claro"
+              title="Cambiar tema oscuro / claro"
+            >
+              {/* Shown in dark mode (click for light) */}
+              <svg class="ec-theme-icon-sun h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round" />
+              </svg>
+              {/* Shown in light mode (click for dark) */}
+              <svg class="ec-theme-icon-moon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6z" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex md:hidden items-center gap-2">
+            <button
+              type="button"
+              data-theme-toggle
+              class="ec-btn ec-glass-chip inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted hover:text-ink"
+              aria-label="Cambiar a tema claro"
+              title="Cambiar tema oscuro / claro"
+            >
+              <svg class="ec-theme-icon-sun h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round" />
+              </svg>
+              <svg class="ec-theme-icon-moon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6z" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button
+              id="mobile-menu-toggle"
+              type="button"
+              class="ec-btn ec-glass-chip inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink hover:border-corona/45"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+              aria-label="Abrir menú de navegación"
+            >
+              <svg id="menu-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+              </svg>
+              <svg id="menu-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="mobile-menu"
+          data-open="false"
+          class="ec-mobile-drawer md:hidden"
+        >
+          <div class="ec-mobile-drawer-inner">
+            <nav class="flex flex-col gap-1 px-4 py-4" aria-label="Navegación móvil">
+              {navLinks.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <a
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    class={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                      active
+                        ? 'bg-corona-tint text-corona-bright'
+                        : 'text-ink-muted hover:bg-ink/[0.05] hover:text-ink'
+                    }`}
+                  >
+                    {active && (
+                      <span
+                        class="h-1.5 w-1.5 rounded-full bg-corona-bright shadow-[0_0_8px_rgba(244,197,106,0.75)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{link.label}</span>
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido-principal" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="relative border-t border-hairline bg-abyss/80">
+      <div
+        class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corona/30 to-transparent"
+        aria-hidden="true"
+      />
+      <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+        <div class="grid gap-10 md:grid-cols-12">
+          <div class="md:col-span-5">
+            <a href="/" class="ec-brand-link inline-flex" aria-label={`Inicio de ${siteConfig.nombreMarca}`}>
+              <BrandLogo name={siteConfig.nombreMarca} size="sm" />
+            </a>
+            <p class="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
+              {siteConfig.eslogan}. Construimos plataformas claras, estables y listas para operar en instituciones y empresas.
+            </p>
+            <p class="mt-4 text-xs text-ink-subtle">
+              {siteConfig.ubicacion}
+            </p>
+          </div>
+
+          <div class="md:col-span-3">
+            <h2 class="font-display text-sm font-semibold text-ink">Sitio</h2>
+            <ul class="mt-3.5 space-y-2.5 text-sm text-ink-muted">
+              <li><a href="/" class="hover:text-corona-bright transition-colors">Inicio</a></li>
+              <li><a href="/productos" class="hover:text-corona-bright transition-colors">Catálogo de productos</a></li>
+              <li><a href="/nosotros" class="hover:text-corona-bright transition-colors">Sobre EclipseCode</a></li>
+              <li><a href="/contacto" class="hover:text-corona-bright transition-colors">Contacto</a></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-4">
+            <h2 class="font-display text-sm font-semibold text-ink">Contacto directo</h2>
+            <ul class="mt-3.5 space-y-2.5 text-sm text-ink-muted">
+              {siteConfig.correo && (
+                <li>
+                  <a href={`mailto:${siteConfig.correo}`} class="hover:text-corona-bright transition-colors">
+                    {siteConfig.correo}
+                  </a>
+                </li>
+              )}
+              {siteConfig.telefonoWhatsapp && (
+                <li>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-corona-bright transition-colors"
+                  >
+                    WhatsApp comercial
+                  </a>
+                </li>
+              )}
+              {siteConfig.horarioAtencion && (
+                <li class="text-xs text-ink-subtle pt-1">{siteConfig.horarioAtencion}</li>
+              )}
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-12 flex flex-col gap-3 border-t border-hairline pt-6 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {siteConfig.nombreMarca}. Todos los derechos reservados.</p>
+          <div class="flex items-center gap-5">
+            {siteConfig.linkedin && (
+              <a href={siteConfig.linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
+                LinkedIn
+              </a>
+            )}
+            {siteConfig.github && (
+              <a href={siteConfig.github} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
+                GitHub
+              </a>
+            )}
+            {siteConfig.instagram && (
+              <a href={siteConfig.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
+                Instagram
+              </a>
+            )}
+            <a href="/admin" data-astro-reload class="text-ink-subtle hover:text-corona-bright transition-colors">
+              Administrar sitio
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      function syncThemeButtons() {
+        const isLight = document.documentElement.dataset.theme === 'light';
+        const label = isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-label', label);
+          btn.setAttribute('aria-pressed', String(isLight));
+        });
+      }
+
+      function bindThemeToggles() {
+        syncThemeButtons();
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          if (btn.dataset.themeBound === 'true') return;
+          btn.dataset.themeBound = 'true';
+          btn.addEventListener('click', () => {
+            const nextTheme =
+              document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.dataset.theme = nextTheme;
+            try {
+              localStorage.setItem('ec-theme', nextTheme);
+            } catch {}
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) {
+              meta.setAttribute('content', nextTheme === 'light' ? '#F2F4F8' : '#04080E');
+            }
+            syncThemeButtons();
+          });
+        });
+      }
+
+      function bindMobileMenu() {
+        const toggle = document.getElementById('mobile-menu-toggle');
+        const menu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+
+        if (!toggle || !menu || toggle.dataset.bound === 'true') return;
+        toggle.dataset.bound = 'true';
+
+        const setOpen = (nextOpen) => {
+          toggle.setAttribute('aria-expanded', String(nextOpen));
+          toggle.setAttribute('aria-label', nextOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
+          menu.setAttribute('data-open', String(nextOpen));
+          iconOpen?.classList.toggle('hidden', nextOpen);
+          iconClose?.classList.toggle('hidden', !nextOpen);
+        };
+
+        toggle.addEventListener('click', () => {
+          const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+          setOpen(!isOpen);
+        });
+
+        menu.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => setOpen(false));
+        });
+      }
+
+      function initNavbarControls() {
+        bindThemeToggles();
+        bindMobileMenu();
+      }
+
+      if (!window.__ecNavbarListenerAdded) {
+        window.__ecNavbarListenerAdded = true;
+        document.addEventListener('astro:page-load', initNavbarControls);
+      }
+      initNavbarControls();
+    </script>
+  </body>
+</html>

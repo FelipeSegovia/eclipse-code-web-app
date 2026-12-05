@@ -1,0 +1,1285 @@
+@import "tailwindcss";
+@import "@fontsource/sora/500.css";
+@import "@fontsource/sora/600.css";
+@import "@fontsource/sora/700.css";
+@import "@fontsource/hanken-grotesk/400.css";
+@import "@fontsource/hanken-grotesk/500.css";
+@import "@fontsource/hanken-grotesk/600.css";
+
+@theme {
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  /* Core Obsidian Eclipse & Solar Corona Palette (Dark Default) */
+  --color-void: #04080E;
+  --color-abyss: #08101A;
+  --color-slate-deep: #0D1724;
+  --color-canvas: #04080E;
+  --color-surface: #0B1522;
+
+  --color-ink: #F3F6FA;
+  --color-ink-muted: #9BA9BC;
+  --color-ink-subtle: #7D8FA6;
+
+  --color-corona: #E2A23B;
+  --color-corona-bright: #F4C56A;
+  --color-corona-deep: #945B0E;
+  --color-corona-tint: rgba(226, 162, 59, 0.14);
+
+  --color-steel: #7FA7D4;
+  --color-ice: #E4F0FC;
+
+  --color-hairline: rgba(216, 232, 250, 0.12);
+
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-swift-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   LIGHT THEME TOKENS — "Daylight Eclipse & Burnished Corona"
+   ========================================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-void: #F2F4F8;
+  --color-abyss: #E7ECF3;
+  --color-slate-deep: #FFFFFF;
+  --color-canvas: #F2F4F8;
+  --color-surface: #F9FBFE;
+
+  --color-ink: #0A1320;
+  --color-ink-muted: #3D4E63;
+  --color-ink-subtle: #54677E;
+
+  --color-corona: #B06B0D;
+  --color-corona-bright: #955707;
+  --color-corona-deep: #7D4806;
+  --color-corona-tint: rgba(176, 107, 13, 0.12);
+
+  --color-steel: #4B79AD;
+  --color-ice: #1A3A5E;
+
+  --color-hairline: rgba(15, 34, 58, 0.12);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    caret-color: var(--color-corona-bright);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  body {
+    background-color: var(--color-void);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(226, 162, 59, 0.30);
+    color: #FFFBF2;
+  }
+
+  :root[data-theme="light"] ::selection {
+    background-color: rgba(176, 107, 13, 0.22);
+    color: #241402;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-corona-bright);
+    outline-offset: 2px;
+  }
+
+  /* Custom glass scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-void);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(140, 168, 200, 0.24);
+    border-radius: 999px;
+    border: 2px solid var(--color-void);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(244, 197, 106, 0.45);
+  }
+
+  :root[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: rgba(24, 52, 86, 0.22);
+  }
+
+  :root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+    background: rgba(176, 107, 13, 0.44);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   ATMOSPHERIC HERO ECLIPSE STAGE
+   ========================================================================== */
+.ec-eclipse-stage {
+  position: relative;
+  background-color: var(--color-void);
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.ec-eclipse-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 50% at 50% 24%, rgba(110, 152, 204, 0.24) 0%, rgba(28, 52, 86, 0.14) 42%, transparent 72%),
+    radial-gradient(ellipse 54% 38% at 50% 82%, rgba(226, 162, 59, 0.16) 0%, rgba(124, 76, 18, 0.08) 46%, transparent 74%);
+  z-index: 0;
+}
+
+:root[data-theme="light"] .ec-eclipse-stage::before {
+  background:
+    radial-gradient(ellipse 68% 50% at 50% 22%, rgba(108, 156, 212, 0.24) 0%, rgba(182, 208, 236, 0.14) 44%, transparent 72%),
+    radial-gradient(ellipse 54% 38% at 50% 82%, rgba(212, 144, 42, 0.14) 0%, rgba(244, 216, 168, 0.10) 46%, transparent 74%);
+}
+
+/* Monumental orbital eclipse assembly */
+.ec-eclipse-orb {
+  position: absolute;
+  left: 50%;
+  top: -36px;
+  width: 640px;
+  aspect-ratio: 1 / 1;
+  transform: translate3d(-50%, 0, 0);
+  transform-origin: center center;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(132, 174, 224, 0.36) 0%, rgba(52, 86, 134, 0.20) 36%, rgba(11, 21, 36, 0.86) 63%, rgba(4, 8, 14, 0.96) 76%, transparent 82%);
+  box-shadow:
+    inset 0 -28px 52px -12px rgba(252, 226, 176, 0.44),
+    inset 0 -8px 22px rgba(226, 162, 59, 0.38),
+    inset 0 28px 64px rgba(4, 8, 14, 0.74),
+    0 24px 96px -14px rgba(226, 162, 59, 0.22);
+  border: 1px solid rgba(238, 218, 184, 0.20);
+  animation: ec-eclipse-emerge 1.05s var(--ease-expo-out) both;
+}
+
+@media (min-width: 640px) {
+  .ec-eclipse-orb {
+    top: -5%;
+    width: min(920px, 114vw);
+    box-shadow:
+      inset 0 -34px 58px -12px rgba(252, 226, 176, 0.50),
+      inset 0 -10px 26px rgba(226, 162, 59, 0.44),
+      inset 0 28px 64px rgba(4, 8, 14, 0.74),
+      0 24px 96px -14px rgba(226, 162, 59, 0.24);
+  }
+}
+
+/* Primary autonomous solar coronal light sweep along the eclipse perimeter */
+.ec-eclipse-corona {
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation:
+    ec-eclipse-ring-in 850ms var(--ease-expo-out) 260ms both,
+    ec-eclipse-orbit 7.5s linear infinite;
+}
+
+.ec-eclipse-corona::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 135deg,
+    transparent 0deg,
+    rgba(127, 167, 212, 0.24) 28deg,
+    rgba(255, 246, 224, 0.96) 72deg,
+    rgba(244, 197, 106, 0.92) 104deg,
+    rgba(226, 162, 59, 0.28) 142deg,
+    transparent 184deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 1px), #000 100%);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 1px), #000 100%);
+}
+
+.ec-eclipse-corona::after {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 142deg,
+    transparent 0deg,
+    rgba(127, 167, 212, 0.26) 48deg,
+    rgba(244, 197, 106, 0.42) 92deg,
+    rgba(226, 162, 59, 0.18) 136deg,
+    transparent 176deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: radial-gradient(farthest-side, transparent 80%, #000 94%, transparent 100%);
+  mask-image: radial-gradient(farthest-side, transparent 80%, #000 94%, transparent 100%);
+  opacity: 0.92;
+}
+
+/* Inner obsidian lens core with autonomous subtle orbital drift & luminance breath */
+.ec-eclipse-core {
+  position: absolute;
+  inset: 14%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(138, 178, 224, 0.54) 0%, rgba(62, 102, 152, 0.28) 38%, rgba(10, 20, 34, 0.94) 72%, rgba(4, 9, 16, 0.99) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 208, 0.42),
+    0 20px 60px rgba(3, 6, 12, 0.78);
+  overflow: hidden;
+  animation: ec-eclipse-core-drift 7.5s ease-in-out 850ms infinite;
+}
+
+.ec-eclipse-core::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 50% 16%, rgba(255, 242, 214, 0.24) 0%, rgba(244, 197, 106, 0.18) 36%, transparent 66%);
+  animation: ec-eclipse-breathe 4.2s ease-in-out infinite;
+}
+
+/* Secondary counter-orbiting specular glint for living optical depth */
+.ec-eclipse-glint {
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation:
+    ec-eclipse-ring-in 900ms var(--ease-expo-out) 380ms both,
+    ec-eclipse-orbit 11.5s linear infinite reverse,
+    ec-eclipse-glint-pulse 4.5s ease-in-out 900ms infinite;
+}
+
+.ec-eclipse-glint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from -46deg,
+    transparent 0deg,
+    rgba(244, 197, 106, 0.42) 20deg,
+    rgba(255, 248, 232, 0.94) 48deg,
+    rgba(127, 167, 212, 0.50) 74deg,
+    transparent 108deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 1px), #000 100%);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 1px), #000 100%);
+}
+
+.ec-eclipse-glint::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from -52deg,
+    transparent 0deg,
+    rgba(244, 197, 106, 0.28) 34deg,
+    rgba(255, 244, 222, 0.26) 54deg,
+    rgba(127, 167, 212, 0.16) 80deg,
+    transparent 114deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: radial-gradient(farthest-side, transparent 82%, #000 94%, transparent 100%);
+  mask-image: radial-gradient(farthest-side, transparent 82%, #000 94%, transparent 100%);
+}
+
+/* Light Mode Daylight Orbital Lens */
+:root[data-theme="light"] .ec-eclipse-orb {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(146, 186, 228, 0.30) 0%, rgba(206, 222, 240, 0.38) 42%, rgba(240, 244, 249, 0.92) 68%, rgba(242, 244, 248, 0.98) 80%);
+  box-shadow:
+    inset 0 -28px 52px -12px rgba(255, 255, 255, 0.95),
+    inset 0 -10px 26px rgba(196, 134, 38, 0.24),
+    inset 0 24px 56px rgba(96, 134, 178, 0.14),
+    0 24px 86px -18px rgba(48, 86, 134, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+}
+
+:root[data-theme="light"] .ec-eclipse-corona::before {
+  background: conic-gradient(
+    from 135deg,
+    transparent 0deg,
+    rgba(75, 121, 173, 0.28) 28deg,
+    rgba(176, 107, 13, 0.88) 72deg,
+    rgba(75, 121, 173, 0.74) 108deg,
+    rgba(176, 107, 13, 0.24) 144deg,
+    transparent 184deg,
+    transparent 360deg
+  );
+}
+
+:root[data-theme="light"] .ec-eclipse-corona::after {
+  background: conic-gradient(
+    from 142deg,
+    transparent 0deg,
+    rgba(75, 121, 173, 0.26) 48deg,
+    rgba(176, 107, 13, 0.34) 92deg,
+    rgba(75, 121, 173, 0.14) 136deg,
+    transparent 176deg,
+    transparent 360deg
+  );
+}
+
+:root[data-theme="light"] .ec-eclipse-core {
+  background:
+    radial-gradient(circle at 50% 16%, rgba(162, 198, 236, 0.34) 0%, rgba(232, 239, 248, 0.74) 45%, rgba(249, 251, 254, 0.94) 80%, rgba(242, 244, 248, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 20px 54px rgba(24, 52, 86, 0.10);
+}
+
+:root[data-theme="light"] .ec-eclipse-core::after {
+  background:
+    radial-gradient(circle at 50% 16%, rgba(176, 107, 13, 0.14) 0%, rgba(75, 121, 173, 0.16) 38%, transparent 68%);
+}
+
+:root[data-theme="light"] .ec-eclipse-glint::before {
+  background: conic-gradient(
+    from -46deg,
+    transparent 0deg,
+    rgba(75, 121, 173, 0.42) 20deg,
+    rgba(176, 107, 13, 0.82) 50deg,
+    rgba(255, 255, 255, 0.98) 74deg,
+    transparent 108deg,
+    transparent 360deg
+  );
+}
+
+:root[data-theme="light"] .ec-eclipse-glint::after {
+  background: conic-gradient(
+    from -52deg,
+    transparent 0deg,
+    rgba(176, 107, 13, 0.24) 34deg,
+    rgba(75, 121, 173, 0.22) 60deg,
+    transparent 114deg,
+    transparent 360deg
+  );
+}
+
+.ec-eclipse-horizon {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  width: min(1440px, 140vw);
+  height: 260px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse 64% 48% at 50% 0%, rgba(244, 212, 152, 0.18) 0%, rgba(127, 167, 212, 0.10) 45%, transparent 74%);
+  border-top: 1px solid rgba(248, 226, 184, 0.22);
+  filter: blur(0.4px);
+  animation:
+    ec-eclipse-ring-in 950ms var(--ease-expo-out) 180ms both,
+    ec-eclipse-horizon-glow 4.8s ease-in-out 950ms infinite;
+}
+
+:root[data-theme="light"] .ec-eclipse-horizon {
+  background: radial-gradient(ellipse 64% 48% at 50% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(212, 166, 98, 0.16) 48%, transparent 74%);
+  border-top: 1px solid rgba(255, 255, 255, 0.94);
+}
+
+/* Auto-pause nonessential ambient loops when hero is offscreen or tab hidden */
+.ec-eclipse-stage[data-eclipse-paused="true"] .ec-eclipse-corona,
+.ec-eclipse-stage[data-eclipse-paused="true"] .ec-eclipse-glint,
+.ec-eclipse-stage[data-eclipse-paused="true"] .ec-eclipse-core,
+.ec-eclipse-stage[data-eclipse-paused="true"] .ec-eclipse-core::after,
+.ec-eclipse-stage[data-eclipse-paused="true"] .ec-eclipse-horizon {
+  animation-play-state: paused;
+}
+
+@keyframes ec-eclipse-emerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 14px, 0) scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+@keyframes ec-eclipse-ring-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ec-eclipse-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ec-eclipse-core-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    transform: translate3d(7px, -4px, 0) scale(1.012);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0) scale(0.994);
+  }
+  75% {
+    transform: translate3d(-7px, -3px, 0) scale(1.01);
+  }
+}
+
+@keyframes ec-eclipse-breathe {
+  0%, 100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ec-eclipse-glint-pulse {
+  0%, 100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes ec-eclipse-horizon-glow {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Subtle atmospheric wash for internal page headers */
+.ec-subpage-atmosphere {
+  position: relative;
+  background-color: var(--color-void);
+  overflow: hidden;
+}
+
+.ec-subpage-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 56% 85% at 50% -18%, rgba(112, 152, 204, 0.20) 0%, rgba(28, 52, 86, 0.08) 52%, transparent 78%),
+    radial-gradient(ellipse 38% 60% at 84% 12%, rgba(226, 162, 59, 0.12) 0%, transparent 70%);
+  z-index: 0;
+}
+
+:root[data-theme="light"] .ec-subpage-atmosphere::before {
+  background:
+    radial-gradient(ellipse 56% 85% at 50% -18%, rgba(116, 164, 218, 0.22) 0%, rgba(186, 212, 238, 0.10) 52%, transparent 78%),
+    radial-gradient(ellipse 38% 60% at 84% 12%, rgba(176, 107, 13, 0.10) 0%, transparent 70%);
+}
+
+/* Subtle atmospheric section band */
+.ec-band-abyss {
+  position: relative;
+  background: linear-gradient(180deg, rgba(8, 16, 26, 0.78) 0%, rgba(4, 8, 14, 0.96) 100%);
+}
+
+:root[data-theme="light"] .ec-band-abyss {
+  background: linear-gradient(180deg, rgba(231, 236, 243, 0.72) 0%, rgba(242, 244, 248, 0.96) 100%);
+}
+
+/* ==========================================================================
+   HERO METALLIC DISPLAY HEADLINE
+   ========================================================================== */
+.ec-hero-title {
+  background: linear-gradient(
+    90deg,
+    #B6CBE3 0%,
+    #F7F3EA 26%,
+    #FFFFFF 50%,
+    #F7F3EA 74%,
+    #B6CBE3 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="light"] .ec-hero-title {
+  background: linear-gradient(
+    90deg,
+    #2C4C70 0%,
+    #0F1D2E 26%,
+    #060D16 50%,
+    #0F1D2E 74%,
+    #2C4C70 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ==========================================================================
+   GLASSMORPHISM MATERIAL SURFACES
+   ========================================================================== */
+
+/* Floating Frosted Glass Navbar */
+.ec-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 28, 44, 0.74) 0%,
+    rgba(8, 16, 26, 0.82) 100%
+  );
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(226, 236, 250, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 214, 0.18),
+    0 18px 42px -14px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="light"] .ec-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(246, 249, 253, 0.80) 100%
+  );
+  border: 1px solid rgba(15, 34, 58, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 16px 36px -14px rgba(15, 34, 58, 0.14);
+}
+
+/* Frosted Glass Pill Badge */
+.ec-glass-pill {
+  background: linear-gradient(
+    135deg,
+    rgba(226, 162, 59, 0.16) 0%,
+    rgba(127, 167, 212, 0.14) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(244, 197, 106, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.24),
+    0 8px 24px -10px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="light"] .ec-glass-pill {
+  background: linear-gradient(
+    135deg,
+    rgba(176, 107, 13, 0.11) 0%,
+    rgba(75, 121, 173, 0.11) 100%
+  );
+  border: 1px solid rgba(176, 107, 13, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 20px -10px rgba(15, 34, 58, 0.12);
+}
+
+/* Balanced Frosted Glass Panel for Internal Pages & Lower Sections */
+.ec-glass-panel {
+  background:
+    radial-gradient(ellipse 90% 50% at 50% 0%, rgba(127, 167, 212, 0.08) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(14, 24, 38, 0.70) 0%, rgba(7, 14, 24, 0.82) 100%);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid rgba(216, 232, 250, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 242, 252, 0.14),
+    0 22px 52px -22px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="light"] .ec-glass-panel {
+  background:
+    radial-gradient(ellipse 90% 50% at 50% 0%, rgba(116, 164, 218, 0.07) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(249, 251, 254, 0.84) 100%);
+  border: 1px solid rgba(15, 34, 58, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 20px 44px -22px rgba(15, 34, 58, 0.13);
+}
+
+/* Subtle Corona-Accented Glass CTA Band */
+.ec-glass-cta {
+  background:
+    radial-gradient(ellipse 55% 85% at 88% 18%, rgba(226, 162, 59, 0.18) 0%, transparent 66%),
+    radial-gradient(ellipse 50% 80% at 12% 88%, rgba(127, 167, 212, 0.12) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(16, 25, 38, 0.78) 0%, rgba(7, 13, 22, 0.90) 100%);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(244, 197, 106, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 210, 0.22),
+    0 26px 60px -20px rgba(0, 0, 0, 0.70);
+}
+
+:root[data-theme="light"] .ec-glass-cta {
+  background:
+    radial-gradient(ellipse 55% 85% at 88% 18%, rgba(212, 144, 42, 0.16) 0%, transparent 66%),
+    radial-gradient(ellipse 50% 80% at 12% 88%, rgba(108, 156, 212, 0.13) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(250, 248, 244, 0.86) 100%);
+  border: 1px solid rgba(176, 107, 13, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 24px 52px -20px rgba(15, 34, 58, 0.14);
+}
+
+/* Recessed Well for Inputs, Nested Tables & Code-like Rows */
+.ec-glass-well {
+  background-color: rgba(4, 10, 18, 0.56);
+  border: 1px solid rgba(216, 232, 250, 0.10);
+}
+
+:root[data-theme="light"] .ec-glass-well {
+  background-color: rgba(232, 238, 246, 0.65);
+  border: 1px solid rgba(15, 34, 58, 0.10);
+}
+
+/* Subtle glass strip (card headers, table heads, footers inside panels) */
+.ec-glass-strip {
+  background-color: rgba(0, 0, 0, 0.24);
+}
+
+:root[data-theme="light"] .ec-glass-strip {
+  background-color: rgba(15, 34, 58, 0.04);
+}
+
+/* Subtle glass tag/chip */
+.ec-glass-chip {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(216, 232, 250, 0.13);
+}
+
+:root[data-theme="light"] .ec-glass-chip {
+  background-color: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(15, 34, 58, 0.13);
+}
+
+/* Error alert adapted for both themes */
+.ec-alert-error {
+  border: 1px solid rgba(251, 113, 133, 0.34);
+  background-color: rgba(244, 63, 94, 0.12);
+  color: #FECDD3;
+}
+
+:root[data-theme="light"] .ec-alert-error {
+  border: 1px solid rgba(190, 18, 60, 0.24);
+  background-color: rgba(255, 228, 230, 0.82);
+  color: #9F1239;
+}
+
+/* ==========================================================================
+   BUTTON & CONTROL GRAMMAR
+   ========================================================================== */
+.ec-btn {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease,
+    transform 130ms var(--ease-swift-out);
+}
+
+.ec-btn:active {
+  transform: scale(0.985);
+}
+
+/* High-contrast Primary Hero CTA (White in dark mode, Obsidian in light mode) */
+.ec-btn-white {
+  background-color: #FFFFFF;
+  color: #04080E;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 10px 28px -8px rgba(255, 240, 210, 0.30),
+    inset 0 1px 0 #FFFFFF;
+}
+
+.ec-btn-white:hover {
+  background-color: #FFFBF2;
+  box-shadow:
+    0 14px 34px -8px rgba(244, 197, 106, 0.42),
+    inset 0 1px 0 #FFFFFF;
+}
+
+:root[data-theme="light"] .ec-btn-white {
+  background-color: #0A1320;
+  color: #F7FAFE;
+  border: 1px solid #0A1320;
+  box-shadow:
+    0 10px 24px -8px rgba(10, 19, 32, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="light"] .ec-btn-white:hover {
+  background-color: #14243B;
+  box-shadow:
+    0 14px 30px -8px rgba(10, 19, 32, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Burnished Solar Corona Pill CTA (Key Page Actions & Active Filters) */
+.ec-btn-corona {
+  background: linear-gradient(135deg, #8B530B 0%, #AE6C15 100%);
+  color: #FFFDF8;
+  border: 1px solid rgba(244, 197, 106, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 220, 0.30),
+    0 10px 26px -10px rgba(226, 162, 59, 0.52);
+}
+
+.ec-btn-corona:hover {
+  background: linear-gradient(135deg, #9C5E0E 0%, #BE781B 100%);
+  border-color: rgba(250, 216, 146, 0.66);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 232, 0.40),
+    0 14px 32px -10px rgba(226, 162, 59, 0.68);
+}
+
+:root[data-theme="light"] .ec-btn-corona {
+  background: linear-gradient(135deg, #8C530A 0%, #A86610 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(140, 83, 10, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 24px -10px rgba(176, 107, 13, 0.38);
+}
+
+:root[data-theme="light"] .ec-btn-corona:hover {
+  background: linear-gradient(135deg, #774607 0%, #92570B 100%);
+}
+
+/* Translucent Frosted Glass Secondary CTA */
+.ec-btn-glass {
+  background: rgba(10, 18, 30, 0.68);
+  color: var(--color-ink);
+  border: 1px solid rgba(216, 232, 250, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(235, 242, 252, 0.14);
+}
+
+.ec-btn-glass:hover {
+  background: rgba(18, 30, 48, 0.82);
+  border-color: rgba(244, 197, 106, 0.44);
+  color: #FFFFFF;
+}
+
+:root[data-theme="light"] .ec-btn-glass {
+  background: rgba(255, 255, 255, 0.80);
+  color: var(--color-ink);
+  border: 1px solid rgba(15, 34, 58, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 6px 16px -8px rgba(15, 34, 58, 0.12);
+}
+
+:root[data-theme="light"] .ec-btn-glass:hover {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(176, 107, 13, 0.45);
+  color: #0A1320;
+}
+
+/* Theme toggle icon visibility */
+.ec-theme-icon-sun {
+  display: inline-block;
+}
+.ec-theme-icon-moon {
+  display: none;
+}
+:root[data-theme="light"] .ec-theme-icon-sun {
+  display: none;
+}
+:root[data-theme="light"] .ec-theme-icon-moon {
+  display: inline-block;
+}
+
+/* Form inputs in balanced glass */
+.ec-input {
+  background-color: rgba(4, 10, 18, 0.68);
+  border: 1px solid rgba(216, 232, 250, 0.14);
+  color: var(--color-ink);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ec-input::placeholder {
+  color: var(--color-ink-subtle);
+}
+
+.ec-input:focus {
+  outline: none;
+  background-color: rgba(8, 16, 26, 0.90);
+  border-color: rgba(244, 197, 106, 0.65);
+  box-shadow: 0 0 0 3px rgba(226, 162, 59, 0.18);
+}
+
+:root[data-theme="light"] .ec-input {
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 34, 58, 0.16);
+  color: var(--color-ink);
+}
+
+:root[data-theme="light"] .ec-input:focus {
+  background-color: #FFFFFF;
+  border-color: rgba(176, 107, 13, 0.65);
+  box-shadow: 0 0 0 3px rgba(176, 107, 13, 0.14);
+}
+
+/* ==========================================================================
+   AUTHORED MOTION & INTERACTIVE FEEDBACK
+   ========================================================================== */
+@keyframes ec-hero-copy {
+  from {
+    opacity: 0.92;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ec-hero-frame {
+  from {
+    opacity: 0.94;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ec-hero-copy {
+  animation: ec-hero-copy 360ms var(--ease-expo-out) both;
+}
+
+.ec-hero-frame {
+  animation: ec-hero-frame 420ms var(--ease-expo-out) 40ms both;
+}
+
+@keyframes ec-step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ec-step-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ec-row-settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ec-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ec-stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ec-status-beacon {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.ec-step-forward {
+  animation: ec-step-forward 240ms var(--ease-expo-out) both;
+}
+
+.ec-step-backward {
+  animation: ec-step-backward 240ms var(--ease-expo-out) both;
+}
+
+.ec-row-settle {
+  animation: ec-row-settle 240ms var(--ease-expo-out) both;
+}
+
+.ec-check-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: ec-check-draw 300ms var(--ease-expo-out) both;
+}
+
+.ec-stamp-in {
+  animation: ec-stamp-in 260ms var(--ease-expo-out) both;
+}
+
+.ec-status-dot {
+  animation: ec-status-beacon 2.8s ease-in-out infinite;
+}
+
+.ec-external-arrow {
+  transition: transform 180ms var(--ease-expo-out);
+}
+
+.ec-btn:hover .ec-external-arrow,
+.ec-btn:focus-visible .ec-external-arrow {
+  transform: translate(2px, -2px);
+}
+
+.ec-brand-glint {
+  transition: transform 240ms var(--ease-expo-out), opacity 220ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ec-brand-link:hover .ec-brand-glint,
+.ec-brand-link:focus-visible .ec-brand-glint {
+  transform: scale(1.08);
+  opacity: 1;
+}
+
+/* Mobile menu smooth disclosure via CSS grid rows (layered so md:hidden wins on desktop) */
+@layer components {
+  .ec-mobile-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    border-top: 1px solid transparent;
+    transition:
+      grid-template-rows 240ms var(--ease-expo-out),
+      opacity 180ms ease,
+      visibility 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .ec-mobile-drawer[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    border-top-color: var(--color-hairline);
+  }
+
+  .ec-mobile-drawer-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+}
+
+/* Upcoming lines row highlight */
+.ec-ledger-row {
+  position: relative;
+  transition: background-color 160ms ease;
+}
+
+.ec-ledger-row:hover,
+.ec-ledger-row:focus-within {
+  background-color: rgba(226, 162, 59, 0.06);
+}
+
+:root[data-theme="light"] .ec-ledger-row:hover,
+:root[data-theme="light"] .ec-ledger-row:focus-within {
+  background-color: rgba(176, 107, 13, 0.06);
+}
+
+/* Catalog card subtle image frame settle */
+.ec-media-frame img {
+  transition: transform 360ms var(--ease-expo-out);
+}
+
+.ec-media-frame:hover img {
+  transform: scale(1.018);
+}
+
+@keyframes ec-state-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ec-state-enter {
+  animation: ec-state-fade 200ms var(--ease-expo-out) both;
+}
+
+/* Iterative Client Cycle Animations */
+@keyframes ec-cycle-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ec-cycle-node-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.14;
+  }
+}
+
+@keyframes ec-cycle-arc-flow {
+  from {
+    stroke-dashoffset: 132;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ec-cycle-exit-flow {
+  from {
+    stroke-dashoffset: 78;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ec-cycle-orbit-track {
+  transform-origin: 190px 170px;
+  animation: ec-cycle-ring-spin 36s linear infinite;
+}
+
+.ec-cycle-node-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ec-cycle-node-pulse 2.4s ease-in-out infinite;
+}
+
+.ec-cycle-arc-stream {
+  stroke: #FFF7E6;
+  stroke-opacity: 0.94;
+  stroke-dasharray: 28 104;
+  animation: ec-cycle-arc-flow 1.45s var(--ease-swift-out) infinite;
+}
+
+.ec-cycle-exit-stream {
+  stroke: #FFF7E6;
+  stroke-opacity: 0.94;
+  stroke-dasharray: 18 60;
+  animation: ec-cycle-exit-flow 1.2s var(--ease-swift-out) infinite;
+}
+
+:root[data-theme="light"] .ec-cycle-arc-stream,
+:root[data-theme="light"] .ec-cycle-exit-stream {
+  stroke: #7D4806;
+  stroke-opacity: 0.92;
+}
+
+[data-cycle-paused="true"] .ec-cycle-orbit-track,
+[data-cycle-paused="true"] .ec-cycle-node-halo,
+[data-cycle-paused="true"] .ec-cycle-arc-stream,
+[data-cycle-paused="true"] .ec-cycle-exit-stream {
+  animation-play-state: paused;
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+    transition: none;
+  }
+
+  .ec-hero-copy,
+  .ec-hero-frame,
+  .ec-step-forward,
+  .ec-step-backward,
+  .ec-row-settle,
+  .ec-stamp-in,
+  .ec-state-enter {
+    animation: ec-reduced-fade 160ms ease both;
+  }
+
+  .ec-check-draw path,
+  .ec-status-dot,
+  .ec-eclipse-orb,
+  .ec-eclipse-corona,
+  .ec-eclipse-glint,
+  .ec-eclipse-core,
+  .ec-eclipse-core::after,
+  .ec-eclipse-horizon,
+  .ec-cycle-orbit-track,
+  .ec-cycle-node-halo,
+  .ec-cycle-arc-stream,
+  .ec-cycle-exit-stream {
+    animation: none;
+  }
+
+  .ec-eclipse-glint {
+    opacity: 0.35;
+  }
+
+  .ec-btn:active,
+  .ec-btn:hover .ec-external-arrow,
+  .ec-brand-link:hover .ec-brand-glint,
+  .ec-media-frame:hover img {
+    transform: none;
+  }
+
+  .ec-mobile-drawer {
+    transition: opacity 150ms ease;
+  }
+}
+
+@keyframes ec-reduced-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Markdoc rich content styling on product detail pages */
+.ec-prose {
+  color: var(--color-ink-muted);
+  font-size: 1.03rem;
+  line-height: 1.74;
+  max-width: 68ch;
+}
+
+.ec-prose h2 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 2.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.ec-prose h2:first-child {
+  margin-top: 0;
+}
+
+.ec-prose h3 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.ec-prose p {
+  margin-bottom: 1.15rem;
+}
+
+.ec-prose ol,
+.ec-prose ul {
+  margin-bottom: 1.35rem;
+  padding-left: 1.35rem;
+}
+
+.ec-prose ol {
+  list-style-type: decimal;
+}
+
+.ec-prose ul {
+  list-style-type: disc;
+}
+
+.ec-prose li {
+  margin-bottom: 0.55rem;
+}
+
+.ec-prose li::marker {
+  color: var(--color-corona-bright);
+}
+
+.ec-prose strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}

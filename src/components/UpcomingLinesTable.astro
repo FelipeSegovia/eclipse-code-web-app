@@ -1,0 +1,50 @@
+---
+import type { ProductItem } from '@/lib/content';
+
+interface Props {
+  items: ProductItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <div class="ec-glass-panel overflow-hidden rounded-2xl">
+    <div class="ec-glass-strip hidden grid-cols-12 border-b border-hairline px-6 py-3.5 text-xs font-medium text-ink-subtle md:grid">
+      <div class="col-span-3">Línea y categoría</div>
+      <div class="col-span-5">Enfoque operativo</div>
+      <div class="col-span-2">Etapa</div>
+      <div class="col-span-2 text-right">Detalle</div>
+    </div>
+
+    <ul class="divide-y divide-hairline">
+      {items.map((item) => (
+        <li class="ec-ledger-row grid gap-3 px-6 py-5 md:grid-cols-12 md:items-center md:gap-4">
+          <div class="md:col-span-3">
+            <p class="font-display text-base font-semibold text-ink">{item.nombre}</p>
+            <p class="mt-0.5 text-xs text-ink-subtle">{item.categoriaNombre}</p>
+          </div>
+
+          <p class="text-sm leading-relaxed text-ink-muted md:col-span-5">
+            {item.resumenCorto}
+          </p>
+
+          <div class="md:col-span-2">
+            <span class="ec-glass-chip inline-flex rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted">
+              {item.etiquetaEstadoFuturo}
+            </span>
+          </div>
+
+          <div class="md:col-span-2 md:text-right">
+            <a
+              href={`/productos/${item.slug}`}
+              class="text-sm font-medium text-corona-bright transition-colors hover:text-ink"
+            >
+              Ver alcance
+            </a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
