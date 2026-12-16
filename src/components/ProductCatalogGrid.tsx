@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ExternalLink, Search } from 'lucide-react';
 import type { CategoryItem, ProductItem } from '@/lib/content';
 
@@ -13,6 +13,7 @@ export default function ProductCatalogGrid({
   categories,
   showSearch = true,
 }: ProductCatalogGridProps) {
+  const playing = useRef<HTMLVideoElement | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('todos');
   const [query, setQuery] = useState<string>('');
 
@@ -119,16 +120,33 @@ export default function ProductCatalogGrid({
           </button>
         </div>
       ) : (
-        <div key={`${selectedCategory}-${query}`} className="ec-state-enter grid gap-6 md:grid-cols-2">
+        <div key={`${selectedCategory}-${query}`} className="ec-state-enter grid gap-6 min-[1120px]:grid-cols-2">
           {filtered.map((product) => {
             const isAvailable = product.estado === 'disponible';
             return (
               <article
                 key={product.slug}
-                className="ec-glass-panel flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-150 hover:border-corona/35"
+                className={`ec-glass-panel overflow-hidden rounded-2xl transition-colors duration-150 hover:border-corona/35 ${
+                  product.videoCatalogo
+                    ? 'grid sm:grid-cols-[min(42%,18rem)_1fr] sm:items-center'
+                    : 'flex flex-col justify-between'
+                }`}
               >
-                <div>
-                  {product.imagenPortada && (
+                {product.videoCatalogo ? (
+                  <video
+                    className="mx-auto mt-4 aspect-[9/16] w-[calc(100%-2rem)] max-w-[min(19rem,40svh)] rounded-xl bg-black focus-visible:outline-2 focus-visible:outline-corona-bright sm:my-4 sm:ml-4 sm:w-full sm:max-w-none"
+                    aria-label={`Presentación de ${product.nombre}`}
+                    src={product.videoCatalogo}
+                    poster={product.posterVideo || undefined}
+                    preload="none"
+                    controls
+                    playsInline
+                    onPlay={({ currentTarget }) => {
+                      if (playing.current !== currentTarget) playing.current?.pause();
+                      playing.current = currentTarget;
+                    }}
+                  />
+                ) : product.imagenPortada && (
                     <div className="ec-media-frame ec-glass-strip border-b border-hairline p-4">
                       {isAvailable && product.urlExterna ? (
                         <a
@@ -154,9 +172,10 @@ export default function ProductCatalogGrid({
                         />
                       )}
                     </div>
-                  )}
+                )}
 
-                  <div className="p-6">
+                <div className={product.videoCatalogo ? 'sm:pl-4' : ''}>
+                  <div className="p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       {isAvailable ? (
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-corona/35 bg-corona/15 px-2.5 py-0.5 text-xs font-medium text-corona-bright">
@@ -204,9 +223,8 @@ export default function ProductCatalogGrid({
                       </p>
                     )}
                   </div>
-                </div>
 
-                <div className="ec-glass-strip flex flex-wrap items-center gap-3 border-t border-hairline px-6 py-4">
+                <div className={`flex flex-wrap items-center gap-3 px-5 pb-5 ${product.videoCatalogo ? '' : 'ec-glass-strip border-t border-hairline pt-4'}`}>
                   {isAvailable && product.urlExterna ? (
                     <a
                       href={product.urlExterna}
@@ -224,6 +242,7 @@ export default function ProductCatalogGrid({
                   >
                     Ver detalles
                   </a>
+                </div>
                 </div>
               </article>
             );

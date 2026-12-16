@@ -92,6 +92,16 @@ export default config({
           label: 'Público objetivo',
           description: 'Ej: Colegios, liceos y redes educacionales.',
         }),
+        videoCatalogo: fields.file({
+          label: 'Video vertical del catálogo (MP4)',
+          directory: 'public/videos/productos',
+          publicPath: '/videos/productos/',
+        }),
+        posterVideo: fields.image({
+          label: 'Portada vertical del video',
+          directory: 'public/images/productos',
+          publicPath: '/images/productos/',
+        }),
         imagenPortada: fields.image({
           label: 'Imagen principal o captura',
           directory: 'public/images/productos',

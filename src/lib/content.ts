@@ -24,6 +24,8 @@ export interface ProductItem {
   textoBotonExterno: string;
   etiquetaEstadoFuturo: string;
   publicoObjetivo: string;
+  videoCatalogo: string | null;
+  posterVideo: string | null;
   imagenPortada: string | null;
   imagenAlt: string;
   galeria: Array<{ imagen: string | null; titulo: string }>;
@@ -74,6 +76,8 @@ export async function getAllProducts(): Promise<ProductItem[]> {
         textoBotonExterno: data.textoBotonExterno || 'Ir a la plataforma',
         etiquetaEstadoFuturo: data.etiquetaEstadoFuturo || 'En desarrollo',
         publicoObjetivo: data.publicoObjetivo || '',
+        videoCatalogo: data.videoCatalogo || null,
+        posterVideo: data.posterVideo || null,
         imagenPortada: data.imagenPortada || null,
         imagenAlt: data.imagenAlt || `Vista previa de ${data.nombre}`,
         galeria: (data.galeria || []).map((g) => ({
