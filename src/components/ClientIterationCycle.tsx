@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { RefreshCw, ArrowRight, Check, RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Pause, Play } from 'lucide-react';
 
 export interface IterationStage {
   titulo: string;
@@ -10,71 +10,524 @@ interface ClientIterationCycleProps {
   stages: IterationStage[];
 }
 
-interface LoopNodeGeometry {
-  cx: number;
-  cy: number;
-  arcPath: string;
-  arrowPoints: string;
+interface StageVisualMeta {
+  shortLabel: string;
+  tag: string;
+  milestones: [string, string, string];
 }
 
-// 4-node clockwise loop around center (190, 170), radius 102:
-// 01 Left -> 02 Top -> 03 Right -> 04 Bottom (forks back to 01 OR exits down to 05)
-const LOOP_NODES: LoopNodeGeometry[] = [
+const STAGE_META: StageVisualMeta[] = [
   {
-    cx: 88,
-    cy: 170,
-    // 01 Left -> 02 Top
-    arcPath: 'M 92 142 A 102 102 0 0 1 162 72',
-    arrowPoints: '166,71 155,70 158,79',
+    shortLabel: 'Entendemos',
+    tag: 'Ciclo iterativo',
+    milestones: ['Operación actual', 'Objetivo real', 'Mapa de flujos'],
   },
   {
-    cx: 190,
-    cy: 68,
-    // 02 Top -> 03 Right
-    arcPath: 'M 218 72 A 102 102 0 0 1 288 142',
-    arrowPoints: '289,146 281,138 290,135',
+    shortLabel: 'Priorizamos',
+    tag: 'Ciclo iterativo',
+    milestones: ['Impacto clave', 'Alcance del ciclo', 'Hitos claros'],
   },
   {
-    cx: 292,
-    cy: 170,
-    // 03 Right -> 04 Bottom
-    arcPath: 'M 288 198 A 102 102 0 0 1 218 268',
-    arrowPoints: '214,269 225,270 222,261',
+    shortLabel: 'Construimos',
+    tag: 'Ciclo iterativo',
+    milestones: ['Interfaz real', 'Datos y roles', 'Avance visible'],
   },
   {
-    cx: 190,
-    cy: 272,
-    // 04 Bottom -> 01 Left (return loop)
-    arcPath: 'M 162 268 A 102 102 0 0 1 92 198',
-    arrowPoints: '91,194 99,202 90,205',
+    shortLabel: 'Iteramos',
+    tag: 'Ciclo iterativo',
+    milestones: ['Pruebas en uso', 'Feedback equipo', 'Ajuste fino'],
+  },
+  {
+    shortLabel: 'En marcha',
+    tag: 'Cierre del ciclo',
+    milestones: ['Producción', 'Capacitación', 'Soporte Chile'],
   },
 ];
 
-const EXIT_PATH = 'M 190 297 L 190 356';
-const EXIT_ARROW = '190,362 184,352 196,352';
+const STAGE_DURATION_MS = 5200;
+const DRAW_DURATION_MS = 1450;
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
+}
+
+function easeOutCubic(t: number): number {
+  const inv = 1 - clamp01(t);
+  return 1 - inv * inv * inv;
+}
+
+interface StageSceneProps {
+  stageIndex: number;
+  draw: number; // 0..1 eased progress for stroke draw-in & staggered fills
+  mini?: boolean;
+}
+
+function StageScene({ stageIndex, draw, mini = false }: StageSceneProps) {
+  const strokeDash = (speed = 1.15, delay = 0): CSSProperties => {
+    if (mini) return {};
+    const local = clamp01((draw - delay) * speed);
+    return {
+      strokeDasharray: 1,
+      strokeDashoffset: 1 - local,
+    };
+  };
+
+  const fillFade = (start = 0.32, span = 0.35): CSSProperties => {
+    if (mini) return {};
+    return {
+      opacity: clamp01((draw - start) / span),
+    };
+  };
+
+  // Stage 0: Discovery — Business goal reticle + 3 operational nodes
+  if (stageIndex === 0) {
+    return (
+      <svg viewBox="0 0 400 300" className="h-full w-full" fill="none" aria-hidden="true">
+        {/* Subtle grid frame */}
+        <rect
+          x="26"
+          y="26"
+          width="348"
+          height="248"
+          rx="14"
+          stroke="var(--color-hairline)"
+          strokeWidth="1.2"
+          pathLength={1}
+          style={strokeDash(1.3, 0)}
+        />
+        {/* Connecting vectors from outer nodes to central goal */}
+        <path
+          d="M 102 96 L 164 134 M 298 96 L 236 134 M 200 226 L 200 188"
+          stroke="var(--color-steel)"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          pathLength={1}
+          style={strokeDash(1.25, 0.12)}
+        />
+        {/* Outer operational nodes */}
+        <g style={fillFade(0.25, 0.35)}>
+          <rect x="48" y="64" width="108" height="44" rx="10" fill="var(--color-slate-deep)" stroke="var(--color-steel)" strokeOpacity="0.55" strokeWidth="1.3" />
+          <circle cx="64" cy="86" r="4" fill="var(--color-steel)" />
+          <line x1="76" y1="82" x2="138" y2="82" stroke="var(--color-ink)" strokeOpacity="0.82" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="76" y1="92" x2="118" y2="92" stroke="var(--color-ink-subtle)" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" />
+
+          <rect x="244" y="64" width="108" height="44" rx="10" fill="var(--color-slate-deep)" stroke="var(--color-steel)" strokeOpacity="0.55" strokeWidth="1.3" />
+          <circle cx="260" cy="86" r="4" fill="var(--color-steel)" />
+          <line x1="272" y1="82" x2="334" y2="82" stroke="var(--color-ink)" strokeOpacity="0.82" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="272" y1="92" x2="314" y2="92" stroke="var(--color-ink-subtle)" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" />
+
+          <rect x="140" y="218" width="120" height="40" rx="10" fill="var(--color-slate-deep)" stroke="var(--color-corona)" strokeOpacity="0.55" strokeWidth="1.3" />
+          <circle cx="158" cy="238" r="4" fill="var(--color-corona-bright)" />
+          <line x1="170" y1="234" x2="242" y2="234" stroke="var(--color-ink)" strokeOpacity="0.82" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="170" y1="244" x2="220" y2="244" stroke="var(--color-ink-subtle)" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" />
+        </g>
+        {/* Central business goal reticle */}
+        <circle
+          cx="200"
+          cy="154"
+          r="42"
+          fill="var(--color-corona)"
+          fillOpacity="0.10"
+          style={fillFade(0.35, 0.35)}
+        />
+        <circle
+          cx="200"
+          cy="154"
+          r="34"
+          stroke="var(--color-corona-bright)"
+          strokeWidth="2.2"
+          pathLength={1}
+          style={strokeDash(1.1, 0.08)}
+        />
+        <circle
+          cx="200"
+          cy="154"
+          r="13"
+          stroke="var(--color-ink)"
+          strokeWidth="1.8"
+          pathLength={1}
+          style={strokeDash(1.2, 0.25)}
+        />
+        <circle cx="200" cy="154" r="4.5" fill="var(--color-corona-bright)" style={fillFade(0.45, 0.3)} />
+      </svg>
+    );
+  }
+
+  // Stage 1: Prioritize — Cycle roadmap & highlighted active deliverable
+  if (stageIndex === 1) {
+    return (
+      <svg viewBox="0 0 400 300" className="h-full w-full" fill="none" aria-hidden="true">
+        <rect
+          x="32"
+          y="36"
+          width="336"
+          height="228"
+          rx="14"
+          stroke="var(--color-hairline)"
+          strokeWidth="1.3"
+          pathLength={1}
+          style={strokeDash(1.3, 0)}
+        />
+        {/* Header bar */}
+        <line x1="52" y1="68" x2="348" y2="68" stroke="var(--color-hairline)" strokeWidth="1.2" pathLength={1} style={strokeDash(1.3, 0.05)} />
+        <g style={fillFade(0.2, 0.3)}>
+          <rect x="52" y="50" width="84" height="8" rx="4" fill="var(--color-ink)" fillOpacity="0.72" />
+          <rect x="284" y="48" width="64" height="12" rx="6" fill="var(--color-corona)" fillOpacity="0.24" stroke="var(--color-corona-bright)" strokeOpacity="0.6" strokeWidth="1" />
+        </g>
+
+        {/* Row 1 — Prioritized active sprint (gold highlight) */}
+        <rect
+          x="52"
+          y="86"
+          width="296"
+          height="52"
+          rx="11"
+          fill="var(--color-corona)"
+          fillOpacity="0.14"
+          style={fillFade(0.28, 0.32)}
+        />
+        <rect
+          x="52"
+          y="86"
+          width="296"
+          height="52"
+          rx="11"
+          stroke="var(--color-corona-bright)"
+          strokeWidth="2"
+          pathLength={1}
+          style={strokeDash(1.15, 0.1)}
+        />
+        <g style={fillFade(0.38, 0.32)}>
+          <circle cx="74" cy="112" r="10" fill="var(--color-corona-deep)" stroke="var(--color-corona-bright)" strokeWidth="1.4" />
+          <path d="M 69.5 112 L 73 115.5 L 79 108.5" stroke="#FFF9EE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="96" y="102" width="136" height="8" rx="4" fill="var(--color-ink)" fillOpacity="0.9" />
+          <rect x="96" y="116" width="92" height="6" rx="3" fill="var(--color-ink-muted)" fillOpacity="0.65" />
+          <rect x="278" y="102" width="54" height="20" rx="10" fill="var(--color-corona-bright)" fillOpacity="0.9" />
+        </g>
+
+        {/* Row 2 & 3 — Next queued cycles */}
+        <rect
+          x="52"
+          y="150"
+          width="296"
+          height="44"
+          rx="10"
+          stroke="var(--color-steel)"
+          strokeOpacity="0.5"
+          strokeWidth="1.3"
+          pathLength={1}
+          style={strokeDash(1.2, 0.22)}
+        />
+        <g style={fillFade(0.45, 0.32)}>
+          <circle cx="74" cy="172" r="7" stroke="var(--color-steel)" strokeWidth="1.4" />
+          <rect x="96" y="164" width="122" height="7" rx="3.5" fill="var(--color-ink-muted)" fillOpacity="0.7" />
+          <rect x="96" y="177" width="76" height="5" rx="2.5" fill="var(--color-ink-subtle)" fillOpacity="0.55" />
+        </g>
+
+        <rect
+          x="52"
+          y="204"
+          width="296"
+          height="44"
+          rx="10"
+          stroke="var(--color-hairline)"
+          strokeWidth="1.2"
+          pathLength={1}
+          style={strokeDash(1.2, 0.3)}
+        />
+        <g style={fillFade(0.54, 0.3)}>
+          <circle cx="74" cy="226" r="7" stroke="var(--color-ink-subtle)" strokeWidth="1.3" />
+          <rect x="96" y="218" width="106" height="7" rx="3.5" fill="var(--color-ink-subtle)" fillOpacity="0.65" />
+          <rect x="96" y="231" width="64" height="5" rx="2.5" fill="var(--color-ink-subtle)" fillOpacity="0.45" />
+        </g>
+      </svg>
+    );
+  }
+
+  // Stage 2: Build — Live web app wireframe drawing stroke-by-stroke
+  if (stageIndex === 2) {
+    return (
+      <svg viewBox="0 0 400 300" className="h-full w-full" fill="none" aria-hidden="true">
+        {/* Browser window shell */}
+        <rect
+          x="30"
+          y="34"
+          width="340"
+          height="232"
+          rx="14"
+          stroke="var(--color-steel)"
+          strokeOpacity="0.72"
+          strokeWidth="1.8"
+          pathLength={1}
+          style={strokeDash(1.2, 0)}
+        />
+        <line x1="30" y1="68" x2="370" y2="68" stroke="var(--color-hairline)" strokeWidth="1.3" pathLength={1} style={strokeDash(1.3, 0.08)} />
+        <g style={fillFade(0.18, 0.28)}>
+          <circle cx="50" cy="51" r="3.8" fill="var(--color-corona-bright)" fillOpacity="0.85" />
+          <circle cx="64" cy="51" r="3.8" fill="var(--color-steel)" fillOpacity="0.6" />
+          <circle cx="78" cy="51" r="3.8" fill="var(--color-ink-subtle)" fillOpacity="0.45" />
+          <rect x="116" y="45" width="168" height="12" rx="6" fill="var(--color-slate-deep)" stroke="var(--color-hairline)" strokeWidth="1" />
+        </g>
+
+        {/* Sidebar */}
+        <line x1="112" y1="68" x2="112" y2="266" stroke="var(--color-hairline)" strokeWidth="1.2" pathLength={1} style={strokeDash(1.25, 0.14)} />
+        <g style={fillFade(0.32, 0.3)}>
+          <rect x="46" y="88" width="50" height="8" rx="4" fill="var(--color-corona-bright)" fillOpacity="0.85" />
+          <rect x="46" y="108" width="44" height="6" rx="3" fill="var(--color-ink-muted)" fillOpacity="0.55" />
+          <rect x="46" y="124" width="48" height="6" rx="3" fill="var(--color-ink-muted)" fillOpacity="0.45" />
+          <rect x="46" y="140" width="38" height="6" rx="3" fill="var(--color-ink-muted)" fillOpacity="0.35" />
+        </g>
+
+        {/* Main dashboard cards */}
+        <rect
+          x="130"
+          y="86"
+          width="104"
+          height="62"
+          rx="10"
+          fill="var(--color-corona)"
+          fillOpacity="0.12"
+          style={fillFade(0.36, 0.3)}
+        />
+        <rect
+          x="130"
+          y="86"
+          width="104"
+          height="62"
+          rx="10"
+          stroke="var(--color-corona-bright)"
+          strokeWidth="1.8"
+          pathLength={1}
+          style={strokeDash(1.15, 0.16)}
+        />
+        <rect
+          x="246"
+          y="86"
+          width="106"
+          height="62"
+          rx="10"
+          stroke="var(--color-steel)"
+          strokeOpacity="0.6"
+          strokeWidth="1.4"
+          pathLength={1}
+          style={strokeDash(1.15, 0.22)}
+        />
+
+        {/* Data table / live flow rows */}
+        <rect
+          x="130"
+          y="162"
+          width="222"
+          height="86"
+          rx="10"
+          stroke="var(--color-hairline)"
+          strokeWidth="1.3"
+          pathLength={1}
+          style={strokeDash(1.15, 0.26)}
+        />
+        <g style={fillFade(0.48, 0.32)}>
+          <rect x="144" y="102" width="42" height="7" rx="3.5" fill="var(--color-corona-bright)" />
+          <rect x="144" y="118" width="72" height="14" rx="4" fill="var(--color-ink)" fillOpacity="0.85" />
+          <rect x="260" y="102" width="52" height="7" rx="3.5" fill="var(--color-steel)" />
+          <rect x="260" y="118" width="76" height="14" rx="4" fill="var(--color-ink-muted)" fillOpacity="0.55" />
+
+          <line x1="144" y1="184" x2="338" y2="184" stroke="var(--color-ink)" strokeOpacity="0.72" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="144" y1="204" x2="312" y2="204" stroke="var(--color-ink-muted)" strokeOpacity="0.55" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="144" y1="224" x2="294" y2="224" stroke="var(--color-ink-subtle)" strokeOpacity="0.45" strokeWidth="2.2" strokeLinecap="round" />
+        </g>
+      </svg>
+    );
+  }
+
+  // Stage 3: Test & Iterate — Calibration loop + validation checks
+  if (stageIndex === 3) {
+    return (
+      <svg viewBox="0 0 400 300" className="h-full w-full" fill="none" aria-hidden="true">
+        {/* Outer circular iteration arc */}
+        <path
+          d="M 200 44 A 106 106 0 1 1 103 192"
+          stroke="var(--color-corona-bright)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          pathLength={1}
+          style={strokeDash(1.1, 0.05)}
+        />
+        <path
+          d="M 96 178 L 103 194 L 118 186"
+          stroke="var(--color-corona-bright)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={1}
+          style={strokeDash(1.4, 0.35)}
+        />
+        <path
+          d="M 103 108 A 106 106 0 0 1 182 46"
+          stroke="var(--color-steel)"
+          strokeOpacity="0.65"
+          strokeWidth="1.6"
+          strokeDasharray="4 6"
+          style={fillFade(0.35, 0.3)}
+        />
+
+        {/* Central review card */}
+        <rect
+          x="128"
+          y="90"
+          width="144"
+          height="120"
+          rx="14"
+          fill="var(--color-slate-deep)"
+          fillOpacity="0.92"
+          style={fillFade(0.22, 0.3)}
+        />
+        <rect
+          x="128"
+          y="90"
+          width="144"
+          height="120"
+          rx="14"
+          stroke="var(--color-steel)"
+          strokeOpacity="0.65"
+          strokeWidth="1.6"
+          pathLength={1}
+          style={strokeDash(1.2, 0.12)}
+        />
+
+        {/* 3 validated checklist rows */}
+        <g style={fillFade(0.38, 0.32)}>
+          <circle cx="152" cy="122" r="9" fill="var(--color-corona)" fillOpacity="0.22" stroke="var(--color-corona-bright)" strokeWidth="1.4" />
+          <path d="M 148 122 L 151 125 L 156.5 119" stroke="var(--color-corona-bright)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="170" y1="122" x2="250" y2="122" stroke="var(--color-ink)" strokeOpacity="0.88" strokeWidth="2.5" strokeLinecap="round" />
+
+          <circle cx="152" cy="150" r="9" fill="var(--color-corona)" fillOpacity="0.22" stroke="var(--color-corona-bright)" strokeWidth="1.4" />
+          <path d="M 148 150 L 151 153 L 156.5 147" stroke="var(--color-corona-bright)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="170" y1="150" x2="238" y2="150" stroke="var(--color-ink)" strokeOpacity="0.82" strokeWidth="2.5" strokeLinecap="round" />
+
+          <circle cx="152" cy="178" r="9" fill="var(--color-steel)" fillOpacity="0.18" stroke="var(--color-steel)" strokeWidth="1.4" />
+          <path d="M 148 178 L 151 181 L 156.5 175" stroke="var(--color-steel)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="170" y1="178" x2="228" y2="178" stroke="var(--color-ink-muted)" strokeOpacity="0.72" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      </svg>
+    );
+  }
+
+  // Stage 4: Production Launch — Solar Corona framed deployment seal
+  return (
+    <svg viewBox="0 0 400 300" className="h-full w-full" fill="none" aria-hidden="true">
+      {/* Golden deployment frame */}
+      <rect
+        x="42"
+        y="40"
+        width="316"
+        height="220"
+        rx="18"
+        fill="var(--color-corona)"
+        fillOpacity="0.06"
+        style={fillFade(0.25, 0.35)}
+      />
+      <rect
+        x="42"
+        y="40"
+        width="316"
+        height="220"
+        rx="18"
+        stroke="var(--color-corona-bright)"
+        strokeWidth="2.2"
+        pathLength={1}
+        style={strokeDash(1.08, 0.04)}
+      />
+
+      {/* Corner optical markers */}
+      <g style={fillFade(0.42, 0.3)}>
+        <circle cx="62" cy="60" r="3" fill="var(--color-corona-bright)" />
+        <circle cx="338" cy="60" r="3" fill="var(--color-corona-bright)" />
+        <circle cx="62" cy="240" r="3" fill="var(--color-steel)" />
+        <circle cx="338" cy="240" r="3" fill="var(--color-steel)" />
+      </g>
+
+      {/* Orbital eclipse + launch check */}
+      <circle
+        cx="200"
+        cy="132"
+        r="46"
+        stroke="var(--color-corona-bright)"
+        strokeWidth="2.4"
+        pathLength={1}
+        style={strokeDash(1.15, 0.14)}
+      />
+      <circle
+        cx="200"
+        cy="132"
+        r="34"
+        fill="var(--color-corona-deep)"
+        fillOpacity="0.9"
+        style={fillFade(0.32, 0.3)}
+      />
+      <path
+        d="M 184 133 L 195 144 L 218 119"
+        stroke="#FFFDF8"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        style={strokeDash(1.3, 0.32)}
+      />
+
+      {/* Production status bar */}
+      <g style={fillFade(0.5, 0.32)}>
+        <rect x="116" y="198" width="168" height="32" rx="16" fill="var(--color-slate-deep)" stroke="var(--color-corona)" strokeOpacity="0.55" strokeWidth="1.2" />
+        <circle cx="138" cy="214" r="4.5" fill="#4ADE80" />
+        <text
+          x="208"
+          y="218"
+          textAnchor="middle"
+          fill="var(--color-ink)"
+          fontSize="12"
+          fontWeight="600"
+          style={{ fontFamily: 'var(--font-display)' }}
+        >
+          Listo en producción
+        </text>
+      </g>
+    </svg>
+  );
+}
 
 export default function ClientIterationCycle({ stages }: ClientIterationCycleProps) {
+  const visibleStages = stages.slice(0, 5);
+  const stageCount = visibleStages.length;
+
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [inView, setInView] = useState<boolean>(true);
+  const [stageProgress, setStageProgress] = useState<number>(0);
+  const [drawProgress, setDrawProgress] = useState<number>(1);
+  const [isUserPaused, setIsUserPaused] = useState<boolean>(false);
+  const [inView, setInView] = useState<boolean>(false);
   const [tabVisible, setTabVisible] = useState<boolean>(true);
   const [prefersReduced, setPrefersReduced] = useState<boolean>(false);
-  const [manualTick, setManualTick] = useState<number>(0);
-  const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const visibleStages = stages.slice(0, 5);
-  const loopCount = Math.min(4, visibleStages.length);
-  const hasExitStage = visibleStages.length >= 5;
-  const exitIndex = hasExitStage ? 4 : -1;
-  const isExitActive = hasExitStage && activeIndex === exitIndex;
-  const isForkActive = hasExitStage && activeIndex === 3;
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const hasPlayedOnceRef = useRef<boolean>(false);
+  const stageIndexRef = useRef<number>(0);
+  const stageElapsedRef = useRef<number>(0);
+  const lastFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncMotion = () => setPrefersReduced(mq.matches);
+    const syncMotion = () => {
+      setPrefersReduced(mq.matches);
+      if (mq.matches) {
+        setDrawProgress(1);
+      }
+    };
     syncMotion();
     mq.addEventListener?.('change', syncMotion);
 
-    const onVisibility = () => setTabVisible(!document.hidden);
+    const onVisibility = () => {
+      const visible = !document.hidden;
+      setTabVisible(visible);
+      if (!visible) lastFrameRef.current = null;
+    };
     onVisibility();
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -82,11 +535,24 @@ export default function ClientIterationCycle({ stages }: ClientIterationCyclePro
     if (containerRef.current && 'IntersectionObserver' in window) {
       observer = new IntersectionObserver(
         (entries) => {
-          setInView(Boolean(entries[0]?.isIntersecting));
+          const isIntersecting = Boolean(entries[0]?.isIntersecting);
+          setInView(isIntersecting);
+          if (isIntersecting && !hasPlayedOnceRef.current) {
+            hasPlayedOnceRef.current = true;
+            stageElapsedRef.current = 0;
+            if (!mq.matches) {
+              setDrawProgress(0);
+            }
+          }
+          if (!isIntersecting) {
+            lastFrameRef.current = null;
+          }
         },
-        { threshold: 0.01 }
+        { threshold: 0.22 }
       );
       observer.observe(containerRef.current);
+    } else {
+      setInView(true);
     }
 
     return () => {
@@ -96,528 +562,307 @@ export default function ClientIterationCycle({ stages }: ClientIterationCyclePro
     };
   }, []);
 
-  const animationsPaused = prefersReduced || !inView || !tabVisible;
-  const autoAdvanceActive = !animationsPaused && visibleStages.length > 1;
+  const isPlaying = !prefersReduced && !isUserPaused && inView && tabVisible && stageCount > 1;
 
   useEffect(() => {
-    if (!autoAdvanceActive) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % visibleStages.length);
-    }, 4400);
-    return () => window.clearInterval(timer);
-  }, [autoAdvanceActive, visibleStages.length, manualTick]);
+    if (!isPlaying) {
+      lastFrameRef.current = null;
+      return;
+    }
 
-  if (visibleStages.length === 0) return null;
+    let rafId = 0;
 
-  const activeStage = visibleStages[activeIndex] ?? visibleStages[0];
-  const nextIndex = (activeIndex + 1) % visibleStages.length;
+    const tick = (now: number) => {
+      if (lastFrameRef.current === null) {
+        lastFrameRef.current = now;
+      }
+      const delta = Math.min(100, now - lastFrameRef.current);
+      lastFrameRef.current = now;
 
-  const selectManually = (index: number) => {
+      let nextElapsed = stageElapsedRef.current + delta;
+      if (nextElapsed >= STAGE_DURATION_MS) {
+        nextElapsed = nextElapsed % STAGE_DURATION_MS;
+        const nextStage = (stageIndexRef.current + 1) % stageCount;
+        stageIndexRef.current = nextStage;
+        setActiveIndex(nextStage);
+      }
+
+      stageElapsedRef.current = nextElapsed;
+      setStageProgress(clamp01(nextElapsed / STAGE_DURATION_MS));
+      setDrawProgress(easeOutCubic(nextElapsed / DRAW_DURATION_MS));
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      lastFrameRef.current = null;
+    };
+  }, [isPlaying, stageCount]);
+
+  if (stageCount === 0) return null;
+
+  const selectStage = (index: number) => {
+    stageIndexRef.current = index;
+    stageElapsedRef.current = 0;
+    lastFrameRef.current = null;
     setActiveIndex(index);
-    setManualTick((t) => t + 1);
+    setStageProgress(0);
+    setDrawProgress(prefersReduced ? 1 : isUserPaused ? 1 : 0);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       event.preventDefault();
-      selectManually((index + 1) % visibleStages.length);
-    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      selectStage((index + 1) % stageCount);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       event.preventDefault();
-      selectManually((index - 1 + visibleStages.length) % visibleStages.length);
+      selectStage((index - 1 + stageCount) % stageCount);
     }
   };
+
+  const activeStage = visibleStages[activeIndex] ?? visibleStages[0];
+  const activeMeta = STAGE_META[activeIndex] ?? STAGE_META[0];
+  const globalProgress = clamp01((activeIndex + stageProgress) / stageCount);
+
+  // Build 15 milestones (3 evenly spaced per stage)
+  const allMilestones = visibleStages.flatMap((_, sIdx) => {
+    const meta = STAGE_META[sIdx] ?? STAGE_META[0];
+    return meta.milestones.map((label, mIdx) => {
+      const pct = ((sIdx + (mIdx + 0.5) / 3) / stageCount) * 100;
+      return {
+        id: `${sIdx}-${mIdx}`,
+        label,
+        pct,
+        stageIndex: sIdx,
+        passed: pct <= globalProgress * 100 + 0.35,
+      };
+    });
+  });
+
+  // 41 ruler ticks (major ticks at every stage boundary)
+  const totalTicks = stageCount * 8 + 1;
 
   return (
     <div
       ref={containerRef}
-      data-cycle-paused={animationsPaused ? 'true' : 'false'}
       className="ec-glass-panel overflow-hidden rounded-2xl"
     >
-      <div className="grid items-stretch lg:grid-cols-12">
-        {/* Left: Animated Iterative Loop + Exit Destination Diagram */}
-        <div className="ec-glass-strip relative flex flex-col items-center justify-between border-b border-hairline p-6 sm:p-8 lg:col-span-5 lg:border-r lg:border-b-0">
-          <div className="flex w-full items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                isExitActive
-                  ? 'border-corona/55 bg-corona/22 text-corona-bright shadow-[0_0_18px_-6px_rgba(226,162,59,0.75)]'
-                  : 'border-corona/35 bg-corona/15 text-corona-bright'
-              }`}
-            >
-              {isExitActive ? (
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              {isExitActive ? 'Ciclo completado' : 'Ciclo iterativo'}
+      {/* Top Area: Live Drawing Monitor + Synchronized Copy */}
+      <div className="grid items-center gap-6 p-5 sm:p-8 lg:grid-cols-[1.18fr_1fr] lg:gap-10">
+        {/* Left: Optical Blueprint Canvas (4:3) */}
+        <div className="ec-bench-canvas aspect-[4/3] w-full overflow-hidden rounded-2xl">
+          {/* Top overlay badges */}
+          <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
+            <span className="ec-glass-chip inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-medium text-ink">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isPlaying ? 'ec-status-dot bg-corona-bright' : 'bg-ink-subtle'
+                }`}
+                aria-hidden="true"
+              />
+              <span>{activeMeta.tag}</span>
             </span>
 
-            <span className="tabular-nums text-xs font-medium text-ink-subtle">
-              Paso {activeIndex + 1} de {visibleStages.length}
+            <span className="ec-glass-chip tabular-nums rounded-full px-2.5 py-1 text-[11px] font-semibold text-corona-bright">
+              ETAPA {String(activeIndex + 1).padStart(2, '0')}
             </span>
           </div>
 
-          <div className="my-3 w-full max-w-[348px]">
-            <svg
-              viewBox="0 0 380 442"
-              className="h-auto w-full select-none"
-              role="img"
-              aria-label="Diagrama animado del ciclo iterativo alrededor del objetivo de tu negocio con salida final a producción"
-            >
-              <defs>
-                <radialGradient id="ecCycleHalo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="var(--color-corona)" stopOpacity={isExitActive ? '0.28' : '0.20'} />
-                  <stop offset="58%" stopColor="var(--color-steel)" stopOpacity="0.06" />
-                  <stop offset="100%" stopColor="var(--color-corona)" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-
-              {/* Soft radial aura around the iterative loop */}
-              <circle cx="190" cy="170" r="148" fill="url(#ecCycleHalo)" />
-
-              {/* Slowly rotating dashed orbital guide */}
-              <circle
-                cx="190"
-                cy="170"
-                r="102"
-                fill="none"
-                stroke="var(--color-hairline)"
-                strokeWidth="1.25"
-                strokeDasharray="4 6"
-                className="ec-cycle-orbit-track"
-              />
-
-              {/* Curved directional connectors between 01 -> 02 -> 03 -> 04 -> 01 */}
-              {LOOP_NODES.slice(0, loopCount).map((node, idx) => {
-                const isActiveArc = !isExitActive && idx === activeIndex;
-                const isCompletedRing = isExitActive;
-                return (
-                  <g key={`arc-${idx}`}>
-                    <path
-                      d={node.arcPath}
-                      fill="none"
-                      stroke={
-                        isActiveArc || isCompletedRing
-                          ? 'var(--color-corona-bright)'
-                          : 'var(--color-steel)'
-                      }
-                      strokeOpacity={isActiveArc ? 0.92 : isCompletedRing ? 0.62 : 0.30}
-                      strokeWidth={isActiveArc ? 2.4 : 1.5}
-                      strokeLinecap="round"
-                      className="transition-all duration-300"
-                    />
-                    {isActiveArc && (
-                      <path
-                        key={`arc-stream-${idx}`}
-                        d={node.arcPath}
-                        fill="none"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        className="ec-cycle-arc-stream"
-                      />
-                    )}
-                    <polygon
-                      points={node.arrowPoints}
-                      fill={
-                        isActiveArc || isCompletedRing
-                          ? 'var(--color-corona-bright)'
-                          : 'var(--color-steel)'
-                      }
-                      fillOpacity={isActiveArc ? 0.95 : isCompletedRing ? 0.72 : 0.45}
-                      className="transition-all duration-300"
-                    />
-                  </g>
-                );
-              })}
-
-              {/* Small label for the return loop (04 -> 01) */}
-              <text
-                x="112"
-                y="264"
-                textAnchor="end"
-                fill={isForkActive ? 'var(--color-corona-bright)' : 'var(--color-ink-subtle)'}
-                fontSize="10.5"
-                fontWeight={isForkActive ? '600' : '500'}
-              >
-                Otra iteración
-              </text>
-
-              {/* Center Core: Client Business & Goal */}
-              <circle
-                cx="190"
-                cy="170"
-                r="54"
-                fill="var(--color-slate-deep)"
-                fillOpacity="0.94"
-                stroke={isExitActive ? 'var(--color-corona-bright)' : 'var(--color-corona)'}
-                strokeOpacity={isExitActive ? 0.75 : 0.42}
-                strokeWidth={isExitActive ? 1.8 : 1.5}
-                className="transition-all duration-300"
-              />
-              <circle
-                cx="190"
-                cy="170"
-                r="45"
-                fill="var(--color-corona)"
-                fillOpacity={isExitActive ? '0.14' : '0.08'}
-              />
-              <text
-                x="190"
-                y="163"
-                textAnchor="middle"
-                fill="var(--color-ink)"
-                fontSize="13.5"
-                fontWeight="700"
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
-                Tu negocio
-              </text>
-              <text
-                x="190"
-                y="182"
-                textAnchor="middle"
-                fill="var(--color-corona-bright)"
-                fontSize="11.5"
-                fontWeight="600"
-              >
-                {isExitActive ? 'Meta lograda' : 'y objetivo'}
-              </text>
-
-              {/* Clickable Loop Stage Nodes (01 - 04) */}
-              {LOOP_NODES.slice(0, loopCount).map((node, idx) => {
-                const isSelected = idx === activeIndex;
-                const isDone = isExitActive;
-                return (
-                  <g
-                    key={`node-${idx}`}
-                    onClick={() => selectManually(idx)}
-                    className="cursor-pointer"
-                  >
-                    {isSelected && (
-                      <circle
-                        cx={node.cx}
-                        cy={node.cy}
-                        r="30"
-                        fill="var(--color-corona)"
-                        className="ec-cycle-node-halo"
-                      />
-                    )}
-                    <circle
-                      cx={node.cx}
-                      cy={node.cy}
-                      r={isSelected ? 22 : 19.5}
-                      fill={
-                        isSelected
-                          ? 'var(--color-corona-deep)'
-                          : isDone
-                            ? 'var(--color-slate-deep)'
-                            : 'var(--color-slate-deep)'
-                      }
-                      stroke={
-                        isSelected || isDone ? 'var(--color-corona-bright)' : 'var(--color-steel)'
-                      }
-                      strokeOpacity={isSelected ? 1 : isDone ? 0.72 : 0.45}
-                      strokeWidth={isSelected ? 2 : 1.3}
-                      className="transition-all duration-200"
-                    />
-                    <text
-                      x={node.cx}
-                      y={node.cy + 4.5}
-                      textAnchor="middle"
-                      fill={
-                        isSelected
-                          ? '#FFF8EA'
-                          : isDone
-                            ? 'var(--color-corona-bright)'
-                            : 'var(--color-ink)'
-                      }
-                      fontSize="12"
-                      fontWeight="700"
-                      style={{ fontFamily: 'var(--font-display)' }}
-                    >
-                      {String(idx + 1).padStart(2, '0')}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Top & Side Anchors */}
-              <text
-                x="190"
-                y="32"
-                textAnchor="middle"
-                fill={activeIndex === 1 ? 'var(--color-corona-bright)' : 'var(--color-ink-muted)'}
-                fontSize="11"
-                fontWeight={activeIndex === 1 ? '600' : '500'}
-              >
-                Priorizamos contigo
-              </text>
-
-              {/* Exit Conduit from 04 straight down to 05 (Final Delivery) */}
-              {hasExitStage && (
-                <g>
-                  <path
-                    d={EXIT_PATH}
-                    fill="none"
-                    stroke={
-                      isExitActive || isForkActive
-                        ? 'var(--color-corona-bright)'
-                        : 'var(--color-steel)'
-                    }
-                    strokeOpacity={isExitActive ? 0.95 : isForkActive ? 0.72 : 0.34}
-                    strokeWidth={isExitActive ? 2.6 : isForkActive ? 2 : 1.5}
-                    strokeLinecap="round"
-                    strokeDasharray={isExitActive ? undefined : '4 5'}
-                    className="transition-all duration-300"
-                  />
-                  {(isExitActive || isForkActive) && (
-                    <path
-                      key={`exit-stream-${activeIndex}`}
-                      d={EXIT_PATH}
-                      fill="none"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      className="ec-cycle-exit-stream"
-                    />
-                  )}
-                  <polygon
-                    points={EXIT_ARROW}
-                    fill={
-                      isExitActive || isForkActive
-                        ? 'var(--color-corona-bright)'
-                        : 'var(--color-steel)'
-                    }
-                    fillOpacity={isExitActive ? 1 : isForkActive ? 0.85 : 0.48}
-                    className="transition-all duration-300"
-                  />
-                  <text
-                    x="204"
-                    y="331"
-                    textAnchor="start"
-                    fill={
-                      isExitActive || isForkActive
-                        ? 'var(--color-corona-bright)'
-                        : 'var(--color-ink-subtle)'
-                    }
-                    fontSize="10.5"
-                    fontWeight={isExitActive || isForkActive ? '600' : '500'}
-                  >
-                    Al cumplir la meta
-                  </text>
-
-                  {/* Final Exit Destination Capsule (05) */}
-                  <g
-                    onClick={() => selectManually(exitIndex)}
-                    className="cursor-pointer"
-                  >
-                    <rect
-                      x="54"
-                      y="366"
-                      width="272"
-                      height="60"
-                      rx="16"
-                      fill={isExitActive ? 'var(--color-corona-deep)' : 'var(--color-slate-deep)'}
-                      fillOpacity={isExitActive ? 0.88 : 0.84}
-                      stroke={isExitActive ? 'var(--color-corona-bright)' : 'var(--color-steel)'}
-                      strokeOpacity={isExitActive ? 0.95 : 0.34}
-                      strokeWidth={isExitActive ? 1.8 : 1.2}
-                      className="transition-all duration-300"
-                    />
-                    <circle
-                      cx="88"
-                      cy="396"
-                      r="16.5"
-                      fill={isExitActive ? 'var(--color-corona-bright)' : 'var(--color-corona)'}
-                      fillOpacity={isExitActive ? 1 : 0.18}
-                      stroke="var(--color-corona-bright)"
-                      strokeOpacity={isExitActive ? 1 : 0.45}
-                      strokeWidth="1.2"
-                    />
-                    {isExitActive ? (
-                      <path
-                        d="M 82 396.5 L 86.2 400.7 L 94.5 391.8"
-                        fill="none"
-                        stroke="#04080E"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    ) : (
-                      <text
-                        x="88"
-                        y="400.5"
-                        textAnchor="middle"
-                        fill="var(--color-corona-bright)"
-                        fontSize="11.5"
-                        fontWeight="700"
-                        style={{ fontFamily: 'var(--font-display)' }}
-                      >
-                        05
-                      </text>
-                    )}
-                    <text
-                      x="116"
-                      y="392"
-                      fill={isExitActive ? '#FFF8EA' : 'var(--color-ink)'}
-                      fontSize="13"
-                      fontWeight="700"
-                      style={{ fontFamily: 'var(--font-display)' }}
-                    >
-                      Producto en marcha
-                    </text>
-                    <text
-                      x="116"
-                      y="410"
-                      fill={isExitActive ? '#FDE8C4' : 'var(--color-ink-muted)'}
-                      fontSize="11"
-                    >
-                      Cierre del ciclo · Producción y soporte
-                    </text>
-                  </g>
-                </g>
-              )}
-            </svg>
+          {/* Animated SVG scene */}
+          <div className="h-full w-full pt-4">
+            <StageScene stageIndex={activeIndex} draw={drawProgress} />
           </div>
-
-          <p className="text-center text-xs leading-relaxed text-ink-muted">
-            Iteramos contigo las veces que haga falta y cerramos el ciclo cuando el producto cumple tu objetivo real.
-          </p>
         </div>
 
-        {/* Right: Synchronized Interactive Stage List (01-04 loop + 05 closing) */}
-        <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
-          <div
-            className="divide-y divide-hairline"
-            role="tablist"
-            aria-label="Etapas del ciclo iterativo y cierre del producto"
-          >
-            {visibleStages.map((stage, index) => {
-              const isSelected = index === activeIndex;
-              const isFinalStep = hasExitStage && index === exitIndex;
-              return (
-                <button
-                  key={stage.titulo}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => selectManually(index)}
-                  onKeyDown={(e) => handleKeyDown(e, index)}
-                  className={`group flex w-full items-start gap-4 py-3.5 text-left transition-all first:pt-0 last:pb-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-corona-bright focus-visible:ring-offset-2 focus-visible:ring-offset-void ${
-                    isSelected ? 'opacity-100' : 'opacity-72 hover:opacity-100'
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border font-display text-xs font-semibold tabular-nums transition-colors ${
-                      isSelected
-                        ? isFinalStep
-                          ? 'border-corona-bright bg-corona-bright text-void shadow-[0_0_20px_-4px_rgba(244,197,106,0.85)]'
-                          : 'border-corona/50 bg-corona/18 text-corona-bright shadow-[0_0_18px_-6px_rgba(226,162,59,0.7)]'
-                        : isFinalStep
-                          ? 'border-corona/35 bg-corona/10 text-corona-bright'
-                          : 'border-hairline bg-void/40 text-ink-subtle group-hover:border-corona/30 group-hover:text-ink'
-                    }`}
-                  >
-                    {isFinalStep && isSelected ? (
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      String(index + 1).padStart(2, '0')
-                    )}
-                  </span>
+        {/* Right: Synchronized Stage Description */}
+        <div className="flex flex-col justify-between">
+          <div key={activeIndex} className="ec-bench-copy-enter">
+            <div className="flex items-center justify-between gap-3">
+              <p className="tabular-nums text-xs font-semibold text-corona-bright">
+                {String(activeIndex + 1).padStart(2, '0')} · Fase {activeIndex + 1} de {stageCount}
+              </p>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3
-                        className={`font-display text-base font-semibold transition-colors sm:text-[1.0625rem] ${
+              {!prefersReduced && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsUserPaused((prev) => {
+                      const nextPaused = !prev;
+                      if (nextPaused) setDrawProgress(1);
+                      return nextPaused;
+                    });
+                  }}
+                  aria-label={isUserPaused ? 'Reanudar animación de etapas' : 'Pausar animación de etapas'}
+                  className="ec-btn ec-glass-chip inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted hover:border-corona/45 hover:text-ink"
+                >
+                  {isUserPaused ? (
+                    <>
+                      <Play className="h-3 w-3 text-corona-bright" aria-hidden="true" />
+                      <span>Reanudar</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="h-3 w-3 text-corona-bright" aria-hidden="true" />
+                      <span>Pausar</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            <h3 className="mt-3 font-display text-2xl font-bold leading-tight text-ink sm:text-[1.7rem]">
+              {activeStage.titulo}
+            </h3>
+
+            <p className="mt-3.5 max-w-[54ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+              {activeStage.descripcion}
+            </p>
+
+            {/* 3 key focus milestones for the active stage */}
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Claves de esta etapa">
+              {activeMeta.milestones.map((item) => (
+                <li
+                  key={item}
+                  className="ec-glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-ink"
+                >
+                  <span className="h-1.5 w-1.5 rotate-45 bg-corona-bright" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Area: Synchronized NLE-Style Timeline */}
+      <div className="ec-glass-strip border-t border-hairline px-4 py-5 sm:px-7 sm:py-6">
+        <div
+          className="ec-timeline-tracks"
+          style={
+            {
+              '--ec-playhead-p': String(globalProgress),
+            } as CSSProperties
+          }
+        >
+          {/* Ruler */}
+          <div
+            className="mb-2.5 hidden items-end md:ml-[74px] md:flex md:h-5"
+            aria-hidden="true"
+          >
+            <div className="relative flex h-full w-full items-end justify-between border-b border-hairline/70 pb-1">
+              {Array.from({ length: totalTicks }).map((_, tickIdx) => {
+                const isMajor = tickIdx % 8 === 0;
+                const stageNum = Math.floor(tickIdx / 8) + 1;
+                return (
+                  <div key={tickIdx} className="relative flex flex-col items-center">
+                    {isMajor && stageNum <= stageCount && (
+                      <span className="tabular-nums absolute -top-4 left-0 text-[10px] font-semibold text-ink-subtle">
+                        {String(stageNum).padStart(2, '0')}
+                      </span>
+                    )}
+                    <span
+                      className={`block w-px ${
+                        isMajor ? 'h-2.5 bg-corona/65' : 'h-1.5 bg-hairline'
+                      }`}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Continuous Solar Corona Playhead */}
+          <div className="ec-timeline-playhead" aria-hidden="true" />
+
+          {/* Track 1: Stage Clips */}
+          <div className="grid items-center gap-2 md:grid-cols-[66px_1fr]">
+            <span className="hidden text-[10px] font-semibold tracking-wider text-ink-subtle uppercase md:block">
+              Etapas
+            </span>
+
+            <div
+              className="grid grid-cols-5 gap-1.5 sm:gap-2"
+              role="tablist"
+              aria-label="Línea de tiempo de etapas de trabajo"
+            >
+              {visibleStages.map((stage, idx) => {
+                const meta = STAGE_META[idx] ?? STAGE_META[0];
+                const isSelected = idx === activeIndex;
+                const clipProgress =
+                  idx < activeIndex ? 1 : idx === activeIndex ? stageProgress : 0;
+
+                return (
+                  <button
+                    key={stage.titulo}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
+                    onClick={() => selectStage(idx)}
+                    onKeyDown={(e) => handleKeyDown(e, idx)}
+                    data-active={isSelected ? 'true' : 'false'}
+                    style={
+                      {
+                        '--ec-clip-progress': String(clipProgress),
+                      } as CSSProperties
+                    }
+                    className="ec-timeline-clip group flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-2.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-corona-bright sm:flex-row sm:items-center sm:justify-start sm:gap-2.5 sm:p-2.5 sm:text-left"
+                  >
+                    <div className="hidden aspect-[4/3] w-12 shrink-0 overflow-hidden rounded-lg border border-hairline bg-void/80 lg:block">
+                      <StageScene stageIndex={idx} draw={1} mini={true} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`tabular-nums block text-xs font-bold sm:text-[11px] ${
+                          isSelected ? 'text-corona-bright' : 'text-ink-subtle'
+                        }`}
+                      >
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span
+                        className={`hidden truncate text-xs font-semibold sm:block ${
                           isSelected ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
                         }`}
                       >
-                        {stage.titulo}
-                      </h3>
-                      {isFinalStep ? (
-                        <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-                            isSelected
-                              ? 'border-corona-bright/60 bg-corona/22 text-corona-bright'
-                              : 'border-corona/30 bg-corona/10 text-corona-bright/85'
-                          }`}
-                        >
-                          Cierre del ciclo
-                        </span>
-                      ) : (
-                        isSelected && (
-                          <span className="hidden shrink-0 rounded-full border border-corona/35 bg-corona/14 px-2.5 py-0.5 text-[11px] font-medium text-corona-bright sm:inline-flex">
-                            En iteración
-                          </span>
-                        )
-                      )}
+                        {meta.shortLabel}
+                      </span>
                     </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                      {stage.descripcion}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Interactive Loop & Exit Footer Controls */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
-            <p className="text-xs text-ink-subtle">
-              {isExitActive ? (
-                <span>
-                  Meta cumplida: <span className="font-medium text-corona-bright">producto operando en producción</span>
-                </span>
-              ) : isForkActive ? (
-                <span>
-                  Al validar: <span className="font-medium text-ink">iteramos de nuevo o cerramos el ciclo</span>
-                </span>
-              ) : (
-                <span>
-                  Siguiente paso:{' '}
-                  <span className="font-medium text-ink">{visibleStages[nextIndex].titulo}</span>
-                </span>
-              )}
-            </p>
+          {/* Track 2: Milestones (Diamonds illuminated as playhead passes) */}
+          <div className="mt-2.5 grid items-center gap-2 md:grid-cols-[66px_1fr]">
+            <span className="hidden text-[10px] font-semibold tracking-wider text-ink-subtle uppercase md:block">
+              Hitos
+            </span>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {isForkActive && (
-                <button
-                  type="button"
-                  onClick={() => selectManually(0)}
-                  className="ec-glass-chip inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-corona/40 hover:text-ink"
+            <div className="ec-milestones-track relative h-9 rounded-xl" aria-hidden="true">
+              {allMilestones.map((milestone) => (
+                <div
+                  key={milestone.id}
+                  style={{ left: `${milestone.pct}%` }}
+                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+                  title={milestone.label}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Otra iteración (01)</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => selectManually(nextIndex)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
-                  isForkActive
-                    ? 'ec-btn ec-btn-corona'
-                    : 'ec-glass-chip text-corona-bright hover:border-corona/45 hover:bg-corona/14'
-                }`}
-              >
-                <span>
-                  {isExitActive
-                    ? 'Reiniciar recorrido'
-                    : isForkActive
-                      ? 'Cerrar ciclo en 05'
-                      : `Continuar a ${String(nextIndex + 1).padStart(2, '0')}`}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+                  <span
+                    className="ec-milestone-diamond block"
+                    data-passed={milestone.passed ? 'true' : 'false'}
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Screen-reader live summary when switching steps */}
+      {/* Screen-reader live summary when switching stages */}
       <span className="sr-only" aria-live="polite">
-        {activeStage.titulo}: {activeStage.descripcion}
+        Etapa {activeIndex + 1}: {activeStage.titulo}. {activeStage.descripcion}
       </span>
     </div>
   );

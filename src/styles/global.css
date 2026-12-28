@@ -1260,6 +1260,169 @@
   animation-play-state: paused;
 }
 
+/* ==========================================================================
+   INTERACTIVE ENGINEERING TIMELINE BENCH (Adapted for EclipseCode)
+   ========================================================================== */
+.ec-bench-canvas {
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 65% at 50% 18%, rgba(127, 167, 212, 0.12) 0%, transparent 66%),
+    radial-gradient(ellipse 64% 55% at 80% 88%, rgba(226, 162, 59, 0.10) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(6, 12, 22, 0.96) 0%, rgba(4, 8, 14, 0.99) 100%);
+  border: 1px solid rgba(216, 232, 250, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 214, 0.16),
+    0 18px 40px -20px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-theme="light"] .ec-bench-canvas {
+  background:
+    radial-gradient(ellipse 80% 65% at 50% 18%, rgba(75, 121, 173, 0.10) 0%, transparent 66%),
+    radial-gradient(ellipse 64% 55% at 80% 88%, rgba(176, 107, 13, 0.08) 0%, transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F4F7FB 100%);
+  border: 1px solid rgba(15, 34, 58, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 16px 34px -20px rgba(15, 34, 58, 0.14);
+}
+
+.ec-bench-copy-enter {
+  animation: ec-bench-copy-in 420ms var(--ease-expo-out) both;
+}
+
+@keyframes ec-bench-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Timeline track & playhead */
+.ec-timeline-tracks {
+  --ec-track-offset: 0px;
+  --ec-playhead-p: 0;
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .ec-timeline-tracks {
+    --ec-track-offset: 74px;
+  }
+}
+
+.ec-timeline-playhead {
+  position: absolute;
+  top: -10px;
+  bottom: -4px;
+  left: calc(var(--ec-track-offset) + var(--ec-playhead-p) * (100% - var(--ec-track-offset)));
+  width: 2px;
+  transform: translateX(-1px);
+  background: linear-gradient(180deg, var(--color-corona-bright) 0%, var(--color-corona) 82%, transparent 100%);
+  box-shadow: 0 0 12px rgba(244, 197, 106, 0.72);
+  pointer-events: none;
+  z-index: 20;
+  will-change: left;
+}
+
+.ec-timeline-playhead::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 12px;
+  height: 9px;
+  transform: translateX(-50%);
+  background-color: var(--color-corona-bright);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+:root[data-theme="light"] .ec-timeline-playhead {
+  box-shadow: 0 0 10px rgba(176, 107, 13, 0.45);
+}
+
+/* Individual stage clip with live bottom progress fill */
+.ec-timeline-clip {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(8, 16, 28, 0.72);
+  border: 1px solid rgba(216, 232, 250, 0.12);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 150ms var(--ease-swift-out);
+}
+
+.ec-timeline-clip:hover {
+  border-color: rgba(244, 197, 106, 0.42);
+}
+
+.ec-timeline-clip[data-active="true"] {
+  background: linear-gradient(180deg, rgba(226, 162, 59, 0.16) 0%, rgba(16, 24, 38, 0.86) 100%);
+  border-color: rgba(244, 197, 106, 0.72);
+}
+
+.ec-timeline-clip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: calc(var(--ec-clip-progress, 0) * 100%);
+  background: linear-gradient(90deg, var(--color-corona) 0%, var(--color-corona-bright) 100%);
+}
+
+:root[data-theme="light"] .ec-timeline-clip {
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 34, 58, 0.12);
+}
+
+:root[data-theme="light"] .ec-timeline-clip[data-active="true"] {
+  background: linear-gradient(180deg, rgba(176, 107, 13, 0.13) 0%, rgba(255, 255, 255, 0.96) 100%);
+  border-color: rgba(176, 107, 13, 0.65);
+}
+
+/* Milestones track with subtle vertical grid & diamond markers */
+.ec-milestones-track {
+  background-color: rgba(4, 10, 18, 0.52);
+  border: 1px solid rgba(216, 232, 250, 0.10);
+  background-image: linear-gradient(to right, rgba(216, 232, 250, 0.06) 1px, transparent 1px);
+  background-size: 20% 100%;
+}
+
+:root[data-theme="light"] .ec-milestones-track {
+  background-color: rgba(232, 238, 246, 0.60);
+  border: 1px solid rgba(15, 34, 58, 0.10);
+  background-image: linear-gradient(to right, rgba(15, 34, 58, 0.07) 1px, transparent 1px);
+}
+
+.ec-milestone-diamond {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border: 1.5px solid rgba(127, 167, 212, 0.55);
+  background-color: var(--color-slate-deep);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms var(--ease-expo-out),
+    box-shadow 220ms ease;
+}
+
+.ec-milestone-diamond[data-passed="true"] {
+  border-color: var(--color-corona-bright);
+  background-color: var(--color-corona-bright);
+  box-shadow: 0 0 10px rgba(244, 197, 106, 0.65);
+  transform: rotate(45deg) scale(1.12);
+}
+
+:root[data-theme="light"] .ec-milestone-diamond[data-passed="true"] {
+  box-shadow: 0 0 8px rgba(176, 107, 13, 0.40);
+}
+
 /* --- Reduced Motion --- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1273,7 +1436,8 @@
   .ec-step-backward,
   .ec-row-settle,
   .ec-stamp-in,
-  .ec-state-enter {
+  .ec-state-enter,
+  .ec-bench-copy-enter {
     animation: ec-reduced-fade 160ms ease both;
   }
 
