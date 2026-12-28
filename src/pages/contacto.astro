@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ContactForm from '@/components/ContactForm';
+import WhatsappIcon from '@/components/WhatsappIcon.astro';
 import {
   buildWhatsappUrl,
+  formatWhatsappDisplay,
   getAllProducts,
+  getContextualWhatsappMessage,
   getHomeContent,
   getSiteConfig,
 } from '@/lib/content';
@@ -14,36 +17,63 @@ const [home, siteConfig, allProducts] = await Promise.all([
   getAllProducts(),
 ]);
 
+const siteOrigin = (Astro.site?.toString() || 'https://eclipsecode.cl').replace(/\/$/, '');
+
 const whatsappUrl = buildWhatsappUrl(
   siteConfig.telefonoWhatsapp,
-  siteConfig.mensajeWhatsapp
+  getContextualWhatsappMessage({ currentPath: '/contacto' })
 );
+const whatsappDisplay = formatWhatsappDisplay(siteConfig.telefonoWhatsapp);
 
 const visibleProducts = home.mostrarProximosLanzamientos
   ? allProducts
   : allProducts.filter((p) => p.estado === 'disponible');
 
 const productOptions = [
-  { slug: 'desarrollo-a-medida', nombre: 'Proyecto de software a medida / Consultoría' },
+  { slug: 'desarrollo-a-medida', nombre: 'Proyecto de software a medida / Diagnóstico sin costo' },
   ...visibleProducts.map((p) => ({
     slug: p.slug,
-    nombre: p.estado === 'disponible' ? p.nombre : `${p.nombre} (Próximamente)`,
+    nombre: p.estado === 'disponible' ? `Demo de ${p.nombre}` : `${p.nombre} (Próximamente)`,
   })),
+];
+
+const contactSchemas: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${siteOrigin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Contacto', item: `${siteOrigin}/contacto` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: `Contacto y Diagnóstico Sin Costo — ${siteConfig.nombreMarca}`,
+    url: `${siteOrigin}/contacto`,
+    inLanguage: 'es-CL',
+    mainEntity: {
+      '@id': `${siteOrigin}/#organization`,
+    },
+  },
 ];
 ---
 
 <BaseLayout
-  title="Contacto"
-  description={`Ponte en contacto con ${siteConfig.nombreMarca} para conocer nuestros productos de software o coordinar una presentación.`}
+  title="Contacto y Diagnóstico de Software Sin Costo en Chile | EclipseCode"
+  exactTitle={true}
+  description={`Agenda una primera reunión de diagnóstico o demostración sin costo con ${siteConfig.nombreMarca} en Chile. Escríbenos por WhatsApp al ${whatsappDisplay} o envía tu consulta.`}
   currentPath="/contacto"
+  hideFloatingWhatsapp={true}
+  structuredData={contactSchemas}
 >
   <section class="ec-subpage-atmosphere border-b border-hairline">
     <div class="relative z-10 mx-auto max-w-6xl px-4 pt-28 pb-12 sm:px-6 sm:pt-34 sm:pb-16 lg:px-8">
       <h1 class="ec-hero-title font-display text-3xl font-bold sm:text-4xl lg:text-[2.6rem]">
-        Contacto
+        Conversemos sobre tu proyecto o demo
       </h1>
       <p class="mt-3.5 max-w-2xl text-base leading-relaxed text-ink-muted">
-        Si necesitas desarrollar una plataforma a medida, evaluar AgilizaTuMatrícula o Pequeños pasos, o conversar sobre un proceso que quieras digitalizar, escríbenos por el formulario o usa nuestros canales directos.
+        Partimos con una primera reunión de diagnóstico o demostración sin costo. Si buscas desarrollar una plataforma a medida en Chile o implementar AgilizaTuMatrícula o Pequeños pasos, escríbenos por el formulario o usa nuestros canales directos.
       </p>
     </div>
   </section>
@@ -64,14 +94,31 @@ const productOptions = [
 
         <aside class="space-y-6 lg:col-span-5">
           <div class="ec-glass-panel rounded-2xl p-6 sm:p-7">
-            <h2 class="font-display text-lg font-bold text-ink">Canales directos</h2>
+            <h2 class="font-display text-lg font-bold text-ink">Canales directos en Chile</h2>
             <p class="mt-1.5 text-sm text-ink-muted">
-              Atención directa del equipo fundador y técnico de {siteConfig.nombreMarca}.
+              Atención directa del equipo técnico de {siteConfig.nombreMarca}, sin intermediarios comerciales.
             </p>
 
             <dl class="mt-6 divide-y divide-hairline text-sm">
-              {siteConfig.correo && (
+              {siteConfig.telefonoWhatsapp && (
                 <div class="py-4 first:pt-0">
+                  <dt class="text-xs font-medium text-ink-subtle">WhatsApp comercial ({whatsappDisplay})</dt>
+                  <dd class="mt-2.5">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="ec-btn ec-btn-whatsapp inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
+                    >
+                      <WhatsappIcon class="h-4 w-4" />
+                      <span>Abrir conversación en WhatsApp</span>
+                    </a>
+                  </dd>
+                </div>
+              )}
+
+              {siteConfig.correo && (
+                <div class="py-4">
                   <dt class="text-xs font-medium text-ink-subtle">Correo electrónico</dt>
                   <dd class="mt-1">
                     <a
@@ -79,22 +126,6 @@ const productOptions = [
                       class="font-medium text-ink hover:text-corona-bright transition-colors"
                     >
                       {siteConfig.correo}
-                    </a>
-                  </dd>
-                </div>
-              )}
-
-              {siteConfig.telefonoWhatsapp && (
-                <div class="py-4">
-                  <dt class="text-xs font-medium text-ink-subtle">WhatsApp comercial</dt>
-                  <dd class="mt-2">
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="ec-btn ec-btn-corona inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium"
-                    >
-                      Abrir conversación en WhatsApp
                     </a>
                   </dd>
                 </div>
@@ -109,7 +140,7 @@ const productOptions = [
 
               {siteConfig.horarioAtencion && (
                 <div class="pt-4">
-                  <dt class="text-xs font-medium text-ink-subtle">Horario de respuesta</dt>
+                  <dt class="text-xs font-medium text-ink-subtle">Horario de atención</dt>
                   <dd class="mt-1 text-ink-muted">{siteConfig.horarioAtencion}</dd>
                 </div>
               )}

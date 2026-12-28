@@ -292,6 +292,31 @@ export default config({
           label: 'Texto del botón de cierre',
           defaultValue: 'Contactar al equipo',
         }),
+        faqTitulo: fields.text({
+          label: 'Título de Preguntas Frecuentes',
+          defaultValue: 'Preguntas frecuentes antes de partir',
+        }),
+        faqSubtitulo: fields.text({
+          label: 'Subtítulo de Preguntas Frecuentes',
+          multiline: true,
+        }),
+        preguntasFrecuentes: fields.array(
+          fields.object({
+            pregunta: fields.text({
+              label: 'Pregunta',
+              validation: { isRequired: true },
+            }),
+            respuesta: fields.text({
+              label: 'Respuesta',
+              multiline: true,
+              validation: { isRequired: true },
+            }),
+          }),
+          {
+            label: 'Preguntas frecuentes comerciales (SEO & conversión)',
+            itemLabel: (props) => props.fields.pregunta.value || 'Pregunta frecuente',
+          }
+        ),
       },
     }),
 

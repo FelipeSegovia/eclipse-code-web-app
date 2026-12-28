@@ -2,27 +2,150 @@
 import { ClientRouter } from 'astro:transitions';
 import '@/styles/global.css';
 import BrandLogo from '@/components/BrandLogo.astro';
-import { getSiteConfig, buildWhatsappUrl } from '@/lib/content';
+import FloatingWhatsapp from '@/components/FloatingWhatsapp.astro';
+import WhatsappIcon from '@/components/WhatsappIcon.astro';
+import {
+  buildWhatsappUrl,
+  cleanWhatsappPhone,
+  formatWhatsappDisplay,
+  getContextualWhatsappMessage,
+  getSiteConfig,
+} from '@/lib/content';
 
 interface Props {
   title: string;
+  exactTitle?: boolean;
   description?: string;
   currentPath?: string;
+  ogImage?: string | null;
+  ogImageAlt?: string;
+  noindex?: boolean;
+  hideFloatingWhatsapp?: boolean;
+  productContext?: {
+    name: string;
+    slug: string;
+  };
+  structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const { title, description, currentPath = Astro.url.pathname } = Astro.props;
+const {
+  title,
+  exactTitle = false,
+  description,
+  currentPath = Astro.url.pathname,
+  ogImage,
+  ogImageAlt,
+  noindex = false,
+  hideFloatingWhatsapp = false,
+  productContext,
+  structuredData,
+} = Astro.props;
+
 const siteConfig = await getSiteConfig();
 
+const siteOrigin = (Astro.site?.toString() || 'https://eclipsecode.cl').replace(/\/$/, '');
+const normalizedPath =
+  currentPath === '/' ? '/' : `/${currentPath.replace(/^\/+|\/+$/g, '')}`;
+const canonicalUrl = `${siteOrigin}${normalizedPath}`;
+
 const metaDescription = description || siteConfig.descripcionSeo;
-const fullTitle =
-  title === siteConfig.nombreMarca
+const fullTitle = exactTitle
+  ? title
+  : title === siteConfig.nombreMarca
     ? `${siteConfig.nombreMarca} — ${siteConfig.eslogan}`
     : `${title} | ${siteConfig.nombreMarca}`;
 
+const resolvedOgImagePath =
+  ogImage && !ogImage.toLowerCase().endsWith('.svg')
+    ? ogImage
+    : '/og-eclipsecode.png';
+const resolvedOgImageUrl = resolvedOgImagePath.startsWith('http')
+  ? resolvedOgImagePath
+  : `${siteOrigin}${resolvedOgImagePath.startsWith('/') ? '' : '/'}${resolvedOgImagePath}`;
+const resolvedOgImageAlt =
+  ogImageAlt || `${siteConfig.nombreMarca} — ${siteConfig.eslogan}`;
+
+const contextualMessage = getContextualWhatsappMessage({
+  currentPath: normalizedPath,
+  baseMessage: siteConfig.mensajeWhatsapp,
+  productName: productContext?.name,
+  productSlug: productContext?.slug,
+});
+
 const whatsappUrl = buildWhatsappUrl(
   siteConfig.telefonoWhatsapp,
-  siteConfig.mensajeWhatsapp
+  contextualMessage
 );
+const whatsappDisplay = formatWhatsappDisplay(siteConfig.telefonoWhatsapp);
+const cleanPhone = cleanWhatsappPhone(siteConfig.telefonoWhatsapp);
+
+const sameAsLinks = [
+  siteConfig.linkedin,
+  siteConfig.github,
+  siteConfig.instagram,
+].filter((url): url is string => Boolean(url && url.trim().length > 0));
+
+const baseOrganizationSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${siteOrigin}/#organization`,
+  name: siteConfig.nombreMarca,
+  url: siteOrigin,
+  logo: `${siteOrigin}/favicon.svg`,
+  image: `${siteOrigin}/og-eclipsecode.png`,
+  description: siteConfig.descripcionSeo,
+  areaServed: {
+    '@type': 'Country',
+    name: 'Chile',
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'CL',
+  },
+  priceRange: '$$',
+  knowsAbout: [
+    'Desarrollo de software a medida en Chile',
+    'Aplicaciones web y automatización de procesos',
+    'Software de matrícula escolar para escuelas de lenguaje',
+    'Agenda online y ficha clínica para profesionales infantiles',
+  ],
+  ...(siteConfig.correo ? { email: siteConfig.correo } : {}),
+  ...(cleanPhone ? { telephone: `+${cleanPhone}` } : {}),
+  ...(cleanPhone
+    ? {
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            telephone: `+${cleanPhone}`,
+            contactType: 'sales',
+            areaServed: 'CL',
+            availableLanguage: ['es'],
+          },
+        ],
+      }
+    : {}),
+  ...(sameAsLinks.length > 0 ? { sameAs: sameAsLinks } : {}),
+};
+
+const websiteSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${siteOrigin}/#website`,
+  url: siteOrigin,
+  name: siteConfig.nombreMarca,
+  inLanguage: 'es-CL',
+  publisher: {
+    '@id': `${siteOrigin}/#organization`,
+  },
+};
+
+const extraSchemas = Array.isArray(structuredData)
+  ? structuredData
+  : structuredData
+    ? [structuredData]
+    : [];
+
+const allSchemas = [baseOrganizationSchema, websiteSchema, ...extraSchemas];
 
 const navLinks = [
   { href: '/', label: 'Inicio' },
@@ -38,17 +161,45 @@ const isActive = (href: string) =>
 ---
 
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="es-CL" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="es-CL" href={canonicalUrl} />
+    <link rel="alternate" hreflang="es" href={canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <meta name="geo.region" content="CL" />
+    <meta name="geo.placename" content="Chile" />
+
+    {/* Open Graph */}
+    <meta property="og:site_name" content={siteConfig.nombreMarca} />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={metaDescription} />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content={resolvedOgImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
+
+    {/* Twitter / X Card */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={resolvedOgImageUrl} />
+
     <meta name="theme-color" content="#04080E" />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
     <script is:inline>
       (function () {
         const readTheme = () => {
@@ -221,14 +372,14 @@ const isActive = (href: string) =>
         class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corona/30 to-transparent"
         aria-hidden="true"
       />
-      <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl px-4 pt-14 pb-24 sm:px-6 sm:pb-16 lg:px-8">
         <div class="grid gap-10 md:grid-cols-12">
           <div class="md:col-span-5">
             <a href="/" class="ec-brand-link inline-flex" aria-label={`Inicio de ${siteConfig.nombreMarca}`}>
               <BrandLogo name={siteConfig.nombreMarca} size="sm" />
             </a>
             <p class="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
-              {siteConfig.eslogan}. Construimos plataformas claras, estables y listas para operar en instituciones y empresas.
+              {siteConfig.eslogan}. Construimos plataformas claras, estables y listas para operar en empresas, establecimientos educacionales y consultas profesionales.
             </p>
             <p class="mt-4 text-xs text-ink-subtle">
               {siteConfig.ubicacion}
@@ -236,34 +387,37 @@ const isActive = (href: string) =>
           </div>
 
           <div class="md:col-span-3">
-            <h2 class="font-display text-sm font-semibold text-ink">Sitio</h2>
+            <h2 class="font-display text-sm font-semibold text-ink">Soluciones y sitio</h2>
             <ul class="mt-3.5 space-y-2.5 text-sm text-ink-muted">
-              <li><a href="/" class="hover:text-corona-bright transition-colors">Inicio</a></li>
-              <li><a href="/productos" class="hover:text-corona-bright transition-colors">Catálogo de productos</a></li>
+              <li><a href="/" class="hover:text-corona-bright transition-colors">Desarrollo de software a medida</a></li>
+              <li><a href="/productos/agiliza-tu-matricula" class="hover:text-corona-bright transition-colors">AgilizaTuMatrícula (Escuelas)</a></li>
+              <li><a href="/productos/pequenos-pasos" class="hover:text-corona-bright transition-colors">Pequeños pasos (Agenda clínica)</a></li>
+              <li><a href="/productos" class="hover:text-corona-bright transition-colors">Catálogo de plataformas</a></li>
               <li><a href="/nosotros" class="hover:text-corona-bright transition-colors">Sobre EclipseCode</a></li>
-              <li><a href="/contacto" class="hover:text-corona-bright transition-colors">Contacto</a></li>
+              <li><a href="/contacto" class="hover:text-corona-bright transition-colors">Contacto y diagnóstico</a></li>
             </ul>
           </div>
 
           <div class="md:col-span-4">
-            <h2 class="font-display text-sm font-semibold text-ink">Contacto directo</h2>
+            <h2 class="font-display text-sm font-semibold text-ink">Contacto directo en Chile</h2>
             <ul class="mt-3.5 space-y-2.5 text-sm text-ink-muted">
-              {siteConfig.correo && (
-                <li>
-                  <a href={`mailto:${siteConfig.correo}`} class="hover:text-corona-bright transition-colors">
-                    {siteConfig.correo}
-                  </a>
-                </li>
-              )}
               {siteConfig.telefonoWhatsapp && (
                 <li>
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="hover:text-corona-bright transition-colors"
+                    class="inline-flex items-center gap-2 font-medium text-ink hover:text-corona-bright transition-colors"
                   >
-                    WhatsApp comercial
+                    <WhatsappIcon class="ec-whatsapp-accent h-4 w-4 shrink-0" />
+                    <span>WhatsApp {whatsappDisplay}</span>
+                  </a>
+                </li>
+              )}
+              {siteConfig.correo && (
+                <li>
+                  <a href={`mailto:${siteConfig.correo}`} class="hover:text-corona-bright transition-colors">
+                    {siteConfig.correo}
                   </a>
                 </li>
               )}
@@ -275,7 +429,7 @@ const isActive = (href: string) =>
         </div>
 
         <div class="mt-12 flex flex-col gap-3 border-t border-hairline pt-6 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {siteConfig.nombreMarca}. Todos los derechos reservados.</p>
+          <p>© {new Date().getFullYear()} {siteConfig.nombreMarca} · Chile. Todos los derechos reservados.</p>
           <div class="flex items-center gap-5">
             {siteConfig.linkedin && (
               <a href={siteConfig.linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
@@ -299,6 +453,16 @@ const isActive = (href: string) =>
         </div>
       </div>
     </footer>
+
+    {!noindex && !hideFloatingWhatsapp && siteConfig.telefonoWhatsapp && (
+      <FloatingWhatsapp
+        phone={siteConfig.telefonoWhatsapp}
+        baseMessage={siteConfig.mensajeWhatsapp}
+        currentPath={normalizedPath}
+        productName={productContext?.name}
+        productSlug={productContext?.slug}
+      />
+    )}
 
     <script is:inline>
       function syncThemeButtons() {

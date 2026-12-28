@@ -217,32 +217,51 @@ export default function ProductCatalogGrid({
                       {product.resumenCorto}
                     </p>
 
+                    {product.beneficiosClave && product.beneficiosClave.length > 0 && (
+                      <ul className="mt-3.5 space-y-1.5 text-xs leading-relaxed text-ink-muted">
+                        {product.beneficiosClave.slice(0, 2).map((benefit) => (
+                          <li key={benefit} className="flex items-start gap-2">
+                            <span
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-corona-bright"
+                              aria-hidden="true"
+                            />
+                            <span>{benefit}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
                     {product.publicoObjetivo && (
                       <p className="mt-4 text-xs text-ink-subtle">
-                        Para: <span className="text-ink-muted">{product.publicoObjetivo}</span>
+                        Ideal para: <span className="text-ink-muted">{product.publicoObjetivo}</span>
                       </p>
                     )}
                   </div>
 
-                <div className={`flex flex-wrap items-center gap-3 px-5 pb-5 ${product.videoCatalogo ? '' : 'ec-glass-strip border-t border-hairline pt-4'}`}>
-                  {isAvailable && product.urlExterna ? (
-                    <a
-                      href={product.urlExterna}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ec-btn ec-btn-corona inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium"
-                    >
-                      <span>{product.textoBotonExterno}</span>
-                      <ExternalLink className="ec-external-arrow h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  ) : null}
-                  <a
-                    href={`/productos/${product.slug}`}
-                    className="ec-btn ec-btn-glass inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium"
+                  <div
+                    className={`flex flex-wrap items-center gap-3 px-5 pb-5 ${
+                      product.videoCatalogo ? '' : 'ec-glass-strip border-t border-hairline pt-4'
+                    }`}
                   >
-                    Ver detalles
-                  </a>
-                </div>
+                    {isAvailable && product.urlExterna ? (
+                      <a
+                        href={product.urlExterna}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ec-btn ec-btn-corona inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium"
+                      >
+                        <span>{product.textoBotonExterno}</span>
+                        <ExternalLink className="ec-external-arrow h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : null}
+
+                    <a
+                      href={`/productos/${product.slug}`}
+                      className="ec-btn ec-btn-glass inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium"
+                    >
+                      Ver detalles
+                    </a>
+                  </div>
                 </div>
               </article>
             );

@@ -825,6 +825,102 @@
   color: #0A1320;
 }
 
+/* High-Contrast Forest Emerald WhatsApp CTA (≥5.5:1 WCAG AA with crisp white ink) */
+.ec-btn-whatsapp {
+  background: linear-gradient(135deg, #0D5C38 0%, #127547 100%);
+  color: #F6FEF9;
+  border: 1px solid rgba(110, 231, 183, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 252, 231, 0.28),
+    0 10px 26px -10px rgba(16, 118, 72, 0.55);
+}
+
+.ec-btn-whatsapp:hover {
+  background: linear-gradient(135deg, #106A41 0%, #158250 100%);
+  border-color: rgba(167, 243, 208, 0.65);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(236, 253, 245, 0.36),
+    0 14px 32px -10px rgba(16, 134, 82, 0.68);
+}
+
+:root[data-theme="light"] .ec-btn-whatsapp {
+  background: linear-gradient(135deg, #0D5C38 0%, #116E43 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(13, 92, 56, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 24px -10px rgba(13, 92, 56, 0.36);
+}
+
+:root[data-theme="light"] .ec-btn-whatsapp:hover {
+  background: linear-gradient(135deg, #0A4D2F 0%, #0E5E39 100%);
+}
+
+/* Subtle Glass WhatsApp Secondary Action */
+.ec-whatsapp-accent {
+  color: #4ADE80;
+}
+
+:root[data-theme="light"] .ec-whatsapp-accent {
+  color: #0D683E;
+}
+
+/* Floating WhatsApp Dock Pill */
+.ec-whatsapp-fab {
+  background: linear-gradient(135deg, rgba(11, 79, 48, 0.94) 0%, rgba(18, 115, 71, 0.94) 100%);
+  color: #F6FEF9;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(110, 231, 183, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 252, 231, 0.32),
+    0 18px 38px -10px rgba(3, 12, 8, 0.72),
+    0 8px 22px -8px rgba(18, 117, 71, 0.55);
+}
+
+.ec-whatsapp-fab:hover {
+  background: linear-gradient(135deg, rgba(14, 94, 58, 0.98) 0%, rgba(21, 128, 79, 0.98) 100%);
+  border-color: rgba(167, 243, 208, 0.75);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 253, 245, 0.42),
+    0 22px 44px -10px rgba(3, 12, 8, 0.78),
+    0 10px 26px -6px rgba(21, 134, 82, 0.65);
+}
+
+:root[data-theme="light"] .ec-whatsapp-fab {
+  background: linear-gradient(135deg, rgba(12, 84, 51, 0.96) 0%, rgba(17, 110, 67, 0.96) 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(16, 118, 72, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 34px -10px rgba(10, 42, 27, 0.36);
+}
+
+.ec-whatsapp-dot {
+  background-color: #86EFAC;
+  box-shadow: 0 0 8px rgba(134, 239, 172, 0.9);
+  animation: ec-status-beacon 2.8s ease-in-out infinite;
+}
+
+/* Native Accessible FAQ Disclosure */
+.ec-faq-item summary {
+  list-style: none;
+}
+
+.ec-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.ec-faq-chevron {
+  transition: transform 200ms var(--ease-expo-out);
+}
+
+.ec-faq-item[open] .ec-faq-chevron {
+  transform: rotate(180deg);
+}
+
 /* Theme toggle icon visibility */
 .ec-theme-icon-sun {
   display: inline-block;
@@ -1183,6 +1279,7 @@
 
   .ec-check-draw path,
   .ec-status-dot,
+  .ec-whatsapp-dot,
   .ec-eclipse-orb,
   .ec-eclipse-corona,
   .ec-eclipse-glint,
@@ -1201,6 +1298,7 @@
   }
 
   .ec-btn:active,
+  .ec-whatsapp-fab:hover,
   .ec-btn:hover .ec-external-arrow,
   .ec-brand-link:hover .ec-brand-glint,
   .ec-media-frame:hover img {

@@ -146,8 +146,77 @@ export async function getSiteConfig() {
   return data;
 }
 
+export function cleanWhatsappPhone(phone: string): string {
+  return phone.replace(/[^\d]/g, '');
+}
+
+export function formatWhatsappDisplay(phone: string): string {
+  const clean = cleanWhatsappPhone(phone);
+  if (clean.length === 11 && clean.startsWith('569')) {
+    return `+56 9 ${clean.slice(3, 7)} ${clean.slice(7)}`;
+  }
+  return clean ? `+${clean}` : '';
+}
+
 export function buildWhatsappUrl(phone: string, message: string): string {
-  const cleanPhone = phone.replace(/[^\d]/g, '');
+  const cleanPhone = cleanWhatsappPhone(phone);
   if (!cleanPhone) return '#';
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+
+export interface WhatsappContextOptions {
+  currentPath?: string;
+  baseMessage?: string;
+  productName?: string;
+  productSlug?: string;
+  topic?: 'general' | 'medida' | 'demo' | 'catalogo' | 'contacto';
+}
+
+export function getContextualWhatsappMessage(options: WhatsappContextOptions = {}): string {
+  const { currentPath = '/', baseMessage, productName, productSlug, topic } = options;
+
+  if (topic === 'medida') {
+    return 'Hola EclipseCode, vi su sitio web y me gustaría coordinar una primera reunión sin costo para evaluar un proyecto de software a medida.';
+  }
+
+  if (topic === 'demo' && productName) {
+    if (productSlug === 'agiliza-tu-matricula') {
+      return 'Hola EclipseCode, vi AgilizaTuMatrícula en su web y me gustaría solicitar una demo sin costo para nuestra escuela de lenguaje.';
+    }
+    if (productSlug === 'pequenos-pasos') {
+      return 'Hola EclipseCode, vi Pequeños pasos en su web y me gustaría solicitar una demo sin costo para gestionar mi agenda y fichas clínicas.';
+    }
+    return `Hola EclipseCode, vi ${productName} en su web y me gustaría solicitar una demo sin costo.`;
+  }
+
+  if (topic === 'catalogo') {
+    return 'Hola EclipseCode, estoy revisando sus plataformas de software y me gustaría orientación para elegir o implementar una solución.';
+  }
+
+  if (productName) {
+    if (productSlug === 'agiliza-tu-matricula') {
+      return 'Hola EclipseCode, estoy revisando AgilizaTuMatrícula en su sitio web y me gustaría conocer cómo implementarlo en nuestra escuela.';
+    }
+    if (productSlug === 'pequenos-pasos') {
+      return 'Hola EclipseCode, estoy revisando Pequeños pasos en su sitio web y me gustaría consultar por su implementación.';
+    }
+    return `Hola EclipseCode, estoy viendo ${productName} en su sitio web y me gustaría recibir más información.`;
+  }
+
+  if (currentPath.startsWith('/productos')) {
+    return 'Hola EclipseCode, estoy viendo su catálogo de plataformas en la web y me gustaría solicitar una demo o cotización.';
+  }
+
+  if (currentPath.startsWith('/nosotros')) {
+    return 'Hola EclipseCode, estuve revisando cómo trabajan en su sitio web y me gustaría conversar sobre una solución para mi organización.';
+  }
+
+  if (currentPath.startsWith('/contacto')) {
+    return 'Hola EclipseCode, les escribo desde su página de contacto para agendar una primera reunión o demo sin costo.';
+  }
+
+  return (
+    baseMessage ||
+    'Hola EclipseCode, vi su sitio web y me gustaría agendar una reunión o diagnóstico sin costo.'
+  );
 }

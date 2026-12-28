@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, AlertCircle, MessageSquare, Mail, Loader2 } from 'lucide-react';
 
 interface ContactFormProps {
@@ -25,6 +25,20 @@ export default function ContactForm({
   const [mensaje, setMensaje] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const requestedSlug = params.get('producto') || params.get('tema');
+      if (!requestedSlug) return;
+      const match = productOptions.find((opt) => opt.slug === requestedSlug);
+      if (match) {
+        setProductoInteres(match.nombre);
+      }
+    } catch {
+      // Ignore query parsing issues
+    }
+  }, [productOptions]);
 
   const hasRemoteEndpoint =
     provider !== 'solo-whatsapp' && endpointOrKey.trim().length > 0;

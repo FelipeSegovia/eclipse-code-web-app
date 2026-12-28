@@ -1,8 +1,8 @@
-heroTitulo: Software a medida y productos propios para operar sin fricción.
-heroSubtitulo: En EclipseCode diseñamos y construimos plataformas web a medida para instituciones y empresas, con trato directo desde el primer día. Nuestros productos propios —AgilizaTuMatrícula y Pequeños pasos— respaldan cómo trabajamos.
-heroBotonPrimario: Conversar sobre tu proyecto
-heroBotonSecundario: Ver productos propios
-heroServiciosTitulo: Qué construimos
+heroTitulo: Software a medida y plataformas listas para operar en Chile.
+heroSubtitulo: Diseñamos sistemas web a medida para empresas e instituciones en Chile y operamos plataformas propias listas para implementar —AgilizaTuMatrícula y Pequeños pasos—. Comienza con una primera reunión de diagnóstico o demo sin costo.
+heroBotonPrimario: Agendar diagnóstico sin costo
+heroBotonSecundario: Explorar plataformas propias
+heroServiciosTitulo: Desarrollo de software a medida en Chile
 heroServicios:
   - titulo: Aplicaciones web y portales
     descripcion: Plataformas diseñadas a la medida de tus clientes, equipos o instituciones, claras y rápidas de usar desde celular o computador.
@@ -35,6 +35,19 @@ pilares:
     descripcion: Diseñamos sistemas confiables para momentos de alta demanda, como períodos de admisión escolar, agendas diarias o campañas de venta masiva.
   - titulo: Acompañamiento directo del equipo
     descripcion: Hablas directamente con quienes diseñan, construyen y mantienen el software. Evolucionamos cada solución a partir del uso real.
-ctaTitulo: ¿Tienes un proceso que necesita software claro y confiable?
-ctaDescripcion: Cuéntanos qué operación quieres ordenar o revisa nuestros productos listos para implementar. Conversamos directo sobre alcance, viabilidad y próximos pasos.
-ctaBotonTexto: Ir a contacto
+ctaTitulo: ¿Buscas implementar una plataforma hoy o construir software a medida en Chile?
+ctaDescripcion: Agenda una primera reunión de diagnóstico o demostración sin costo. Revisamos tu operación directo con nuestro equipo técnico y definimos el camino más claro para tu empresa, escuela o consulta.
+ctaBotonTexto: Agendar diagnóstico sin costo
+faqTitulo: Preguntas frecuentes antes de partir
+faqSubtitulo: Respuestas claras sobre cómo evaluamos proyectos a medida e implementamos nuestras plataformas propias en Chile.
+preguntasFrecuentes:
+  - pregunta: ¿Cómo empezamos si quiero evaluar un software a medida o pedir una demo?
+    respuesta: Partimos con una primera reunión de diagnóstico o demostración sin costo, por videollamada o WhatsApp directo con nuestro equipo en Chile. Revisamos tu proceso actual, respondemos tus dudas operativas y definimos si te conviene adoptar una de nuestras plataformas listas o desarrollar un sistema a medida.
+  - pregunta: ¿Cuál es la diferencia entre AgilizaTuMatrícula, Pequeños pasos y un desarrollo a medida?
+    respuesta: AgilizaTuMatrícula (para escuelas especiales de lenguaje fuera del SAE en Chile) y Pequeños pasos (agenda online sin cuenta y ficha clínica para educadoras diferenciales y profesionales infantiles) son plataformas propias listas para operar. El desarrollo de software a medida está pensado para empresas e instituciones con flujos propios que necesitan portales web, sistemas internos, automatización o integraciones diseñadas para su operación.
+  - pregunta: ¿Cómo trabajan un desarrollo a medida para asegurar que cumpla lo que mi equipo necesita?
+    respuesta: Avanzamos contigo en ciclos cortos e iterativos en lugar de desaparecer durante meses. En cada iteración priorizamos juntos el siguiente avance y te mostramos pantallas y flujos reales funcionando en el navegador, ajustando sobre el uso real hasta dejar el producto operando en producción.
+  - pregunta: ¿Cómo se resguarda la privacidad de los datos de mi empresa, colegio o pacientes?
+    respuesta: Cada solución opera con datos aislados por organización o profesional, permisos diferenciados por rol y medidas adaptadas a cada rubro en Chile, como segundo factor de autenticación (2FA) para perfiles directivos en escuelas y reservas públicas que jamás exponen nombres ni información de otros niños o familias.
+  - pregunta: ¿Incluyen capacitación y acompañamiento en Chile al poner la plataforma en marcha?
+    respuesta: Sí. Hablas directamente con quienes diseñan, desarrollan y mantienen la plataforma en horario hábil chileno (lunes a viernes de 9:00 a 18:00 hrs). Dejamos a tu equipo capacitado al salir a producción y acompañamos la operación real.

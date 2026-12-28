@@ -24,10 +24,52 @@ const [home, siteConfig, liveProducts, upcomingProducts, categories] =
 const flagship = liveProducts[0] ?? null;
 const hasMultipleLiveProducts = liveProducts.length >= 2;
 const showUpcoming = Boolean(home.mostrarProximosLanzamientos && upcomingProducts.length > 0);
+const faqs = home.preguntasFrecuentes ?? [];
+const hasFaqs = faqs.length > 0;
+
+const siteOrigin = (Astro.site?.toString() || 'https://eclipsecode.cl').replace(/\/$/, '');
+
+const homeSchemas: Array<Record<string, unknown>> = [];
+
+if (liveProducts.length > 0) {
+  homeSchemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Plataformas de software desarrolladas por EclipseCode en Chile',
+    itemListElement: liveProducts.map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: `${siteOrigin}/productos/${product.slug}`,
+      name: product.nombre,
+      description: product.resumenCorto,
+    })),
+  });
+}
+
+if (hasFaqs) {
+  homeSchemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.pregunta,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.respuesta,
+      },
+    })),
+  });
+}
 ---
 
-<BaseLayout title={siteConfig.nombreMarca} description={siteConfig.descripcionSeo} currentPath="/">
-  {/* Hero — Centered Atmospheric Eclipse & Horizontal Engineering Capabilities Panel */}
+<BaseLayout
+  title="EclipseCode — Desarrollo de Software a Medida y Plataformas SaaS en Chile"
+  exactTitle={true}
+  description={siteConfig.descripcionSeo}
+  currentPath="/"
+  structuredData={homeSchemas}
+>
+  {/* Hero — Centered Atmospheric Eclipse & 50/50 Dual-Track Commercial Architecture */}
   <section class="ec-eclipse-stage border-b border-hairline" data-eclipse-stage>
     <div class="ec-eclipse-orb" aria-hidden="true">
       <div class="ec-eclipse-corona" />
@@ -51,7 +93,7 @@ const showUpcoming = Boolean(home.mostrarProximosLanzamientos && upcomingProduct
           {home.heroTitulo}
         </h1>
 
-        <p class="mx-auto mt-5 max-w-[60ch] text-sm leading-relaxed text-ink-muted sm:text-base lg:text-[1.0625rem]">
+        <p class="mx-auto mt-5 max-w-[64ch] text-sm leading-relaxed text-ink-muted sm:text-base lg:text-[1.0625rem]">
           {home.heroSubtitulo}
         </p>
 
@@ -67,139 +109,156 @@ const showUpcoming = Boolean(home.mostrarProximosLanzamientos && upcomingProduct
           </a>
 
           <a
-            href="/productos"
-            class="ec-btn ec-btn-glass inline-flex items-center rounded-xl px-6 py-3 text-sm font-medium"
+            href="#plataformas-activas"
+            class="ec-btn ec-btn-glass inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-medium"
           >
-            {home.heroBotonSecundario}
+            <span>{home.heroBotonSecundario}</span>
           </a>
         </div>
+
+        <p class="mt-4 text-xs text-ink-subtle">
+          Primera reunión de diagnóstico o demostración sin costo · Trato directo con ingeniería en Chile
+        </p>
       </div>
 
-      {/* Single Horizontal Frosted Glass Panel: What We Build */}
-      {home.heroServicios && home.heroServicios.length > 0 && (
-        <div class="ec-hero-frame mx-auto mt-12 max-w-5xl lg:mt-14">
-          <div class="ec-glass-panel overflow-hidden rounded-2xl">
-            <div class="ec-glass-strip flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-6 py-3.5 sm:px-7">
-              <p class="font-display text-sm font-semibold text-ink">
-                {home.heroServiciosTitulo || 'Qué construimos'}
-              </p>
-              <p class="text-xs text-ink-subtle">
-                Ingeniería a medida · Trato directo
-              </p>
-            </div>
+      {/* 50 / 50 Dual-Track Architectural Panel (Informational & Navigational, Zero CTA Clutter) */}
+      <div class="ec-hero-frame mx-auto mt-12 max-w-6xl lg:mt-14">
+        <div class="ec-glass-panel overflow-hidden rounded-2xl">
+          <div class="ec-glass-strip flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-6 py-3.5 sm:px-7">
+            <p class="font-display text-sm font-semibold text-ink">
+              Dos líneas de solución en Chile
+            </p>
+            <p class="text-xs text-ink-subtle">
+              Plataformas propias activas · Ingeniería a medida
+            </p>
+          </div>
 
-            <div class="grid divide-y divide-hairline md:grid-cols-3 md:divide-x md:divide-y-0">
-              {home.heroServicios.map((service) => (
-                <div class="p-6 sm:p-7">
-                  <div class="mb-3.5 h-1 w-7 rounded-full bg-gradient-to-r from-corona-bright to-steel/60" aria-hidden="true" />
-                  <h2 class="font-display text-base font-semibold leading-snug text-ink sm:text-[1.0625rem]">
-                    {service.titulo}
+          <div class="grid divide-y divide-hairline lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            {/* Track 1 (50%): Ready-to-run Proprietary Platforms */}
+            <div class="flex flex-col justify-between p-6 sm:p-7">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="font-display text-lg font-bold text-ink sm:text-xl">
+                    Plataformas propias listas para operar
                   </h2>
-                  <p class="mt-2 text-sm leading-relaxed text-ink-muted">
-                    {service.descripcion}
-                  </p>
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-corona/35 bg-corona/15 px-2.5 py-0.5 text-xs font-medium text-corona-bright">
+                    <span class="ec-status-dot h-1.5 w-1.5 rounded-full bg-corona-bright" aria-hidden="true" />
+                    En operación
+                  </span>
                 </div>
-              ))}
-            </div>
+                <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+                  Soluciones SaaS creadas en Chile para escuelas especiales de lenguaje y profesionales infantiles, listas para configurar en tu institución o consulta.
+                </p>
 
-            {liveProducts.length > 0 && (
-              <div class="ec-glass-strip flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-6 py-3.5 sm:px-7">
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span class="text-ink-subtle">Productos propios en operación:</span>
-                  {liveProducts.map((product) =>
-                    product.urlExterna ? (
-                      <a
-                        href={product.urlExterna}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="ec-glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-ink transition-colors hover:border-corona/45 hover:text-corona-bright"
-                      >
-                        <span class="h-1.5 w-1.5 rounded-full bg-corona-bright" aria-hidden="true" />
-                        <span>{product.nombre}</span>
-                        <svg class="ec-external-arrow h-3 w-3 text-corona-bright" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                          <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                      </a>
-                    ) : (
+                {liveProducts.length > 0 && (
+                  <div class="ec-glass-well mt-5 divide-y divide-hairline overflow-hidden rounded-xl">
+                    {liveProducts.map((product) => (
                       <a
                         href={`/productos/${product.slug}`}
-                        class="ec-glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-ink transition-colors hover:border-corona/45 hover:text-corona-bright"
+                        class="group flex items-center justify-between gap-3 p-4 transition-colors hover:bg-ink/[0.04]"
                       >
-                        <span class="h-1.5 w-1.5 rounded-full bg-corona-bright" aria-hidden="true" />
-                        <span>{product.nombre}</span>
-                      </a>
-                    )
-                  )}
-                </div>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2">
+                            <span class="font-display text-sm font-semibold text-ink transition-colors group-hover:text-corona-bright sm:text-base">
+                              {product.nombre}
+                            </span>
+                            <span class="text-xs text-ink-subtle">· {product.categoriaNombre}</span>
+                          </div>
+                          <p class="mt-1 text-xs leading-relaxed text-ink-muted">
+                            {product.publicoObjetivo || product.resumenCorto}
+                          </p>
+                        </div>
 
+                        <svg
+                          class="h-4 w-4 shrink-0 text-ink-subtle transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-corona-bright"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div class="mt-5 border-t border-hairline pt-4 text-xs">
                 <a
                   href="/productos"
-                  class="inline-flex items-center gap-1 text-xs font-medium text-corona-bright transition-colors hover:text-ink"
+                  class="inline-flex items-center gap-1.5 font-medium text-corona-bright transition-colors hover:text-ink"
                 >
-                  <span>Ver catálogo</span>
+                  <span>Explorar catálogo completo</span>
                   <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </a>
               </div>
-            )}
+            </div>
+
+            {/* Track 2 (50%): Custom Software Engineering in Chile */}
+            <div class="flex flex-col justify-between p-6 sm:p-7">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="font-display text-lg font-bold text-ink sm:text-xl">
+                    {home.heroServiciosTitulo || 'Desarrollo de software a medida en Chile'}
+                  </h2>
+                  <span class="ec-glass-chip rounded-full px-2.5 py-0.5 text-xs font-medium text-ink-muted">
+                    A medida
+                  </span>
+                </div>
+                <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+                  Diseñamos y construimos sistemas web adaptados a tus reglas de negocio, reemplazando planillas dispersas y procesos manuales con entregas iterativas.
+                </p>
+
+                {home.heroServicios && home.heroServicios.length > 0 && (
+                  <div class="ec-glass-well mt-5 divide-y divide-hairline overflow-hidden rounded-xl">
+                    {home.heroServicios.map((service) => (
+                      <div class="p-3.5 sm:px-4">
+                        <h3 class="font-display text-sm font-semibold text-ink">
+                          {service.titulo}
+                        </h3>
+                        <p class="mt-1 text-xs leading-relaxed text-ink-muted">
+                          {service.descripcion}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div class="mt-5 border-t border-hairline pt-4 text-xs">
+                <a
+                  href="#metodologia"
+                  class="inline-flex items-center gap-1.5 font-medium text-corona-bright transition-colors hover:text-ink"
+                >
+                  <span>Conocer nuestro ciclo de trabajo</span>
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 3.5V12.5M8 12.5L4 8.5M8 12.5L12 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   </section>
 
-  {/* Client Delivery Methodology — 4-Stage Specification-First Workflow */}
-  {home.metodologiaEtapas && home.metodologiaEtapas.length > 0 && (
-    <section class="ec-band-abyss border-b border-hairline">
-      <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div class="max-w-2xl">
-            <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
-              {home.metodologiaTitulo}
-            </h2>
-            {home.metodologiaSubtitulo && (
-              <p class="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">
-                {home.metodologiaSubtitulo}
-              </p>
-            )}
-          </div>
-          <a
-            href="/contacto"
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-corona-bright hover:text-ink transition-colors"
-          >
-            <span>Conversar sobre tu proyecto</span>
-            <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
-        </div>
-
-        <div class="mt-10">
-          <ClientIterationCycle
-            client:idle
-            stages={home.metodologiaEtapas.map((step) => ({
-              titulo: step.titulo,
-              descripcion: step.descripcion,
-            }))}
-          />
-        </div>
-      </div>
-    </section>
-  )}
-
-  {/* Adaptive Product Section: Spotlight for 1 product, Filterable Grid for 2+ */}
-  <section class="bg-void border-b border-hairline">
+  {/* Proprietary Platforms Section */}
+  <section id="plataformas-activas" class="ec-band-abyss scroll-mt-24 border-b border-hairline">
     <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
-            {hasMultipleLiveProducts ? 'Productos disponibles' : 'Producto disponible hoy'}
+            {hasMultipleLiveProducts
+              ? 'Plataformas propias listas para implementar'
+              : 'Plataforma propia disponible hoy'}
           </h2>
           <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
             {hasMultipleLiveProducts
-              ? 'Explora nuestras plataformas activas y accede directamente al sitio de cada solución.'
-              : 'Conoce nuestra primera plataforma en producción, diseñada para resolver el proceso de matrícula escolar de punta a punta.'}
+              ? 'Revisa la presentación en video, visita cada plataforma activa o entra a su ficha técnica.'
+              : 'Conoce nuestra plataforma en producción en Chile y revisa sus módulos principales.'}
           </p>
         </div>
         <a
@@ -231,6 +290,34 @@ const showUpcoming = Boolean(home.mostrarProximosLanzamientos && upcomingProduct
       </div>
     </div>
   </section>
+
+  {/* Client Delivery Methodology — Iterative Workflow for Custom Software */}
+  {home.metodologiaEtapas && home.metodologiaEtapas.length > 0 && (
+    <section id="metodologia" class="bg-void scroll-mt-24 border-b border-hairline">
+      <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+            {home.metodologiaTitulo}
+          </h2>
+          {home.metodologiaSubtitulo && (
+            <p class="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">
+              {home.metodologiaSubtitulo}
+            </p>
+          )}
+        </div>
+
+        <div class="mt-10">
+          <ClientIterationCycle
+            client:idle
+            stages={home.metodologiaEtapas.map((step) => ({
+              titulo: step.titulo,
+              descripcion: step.descripcion,
+            }))}
+          />
+        </div>
+      </div>
+    </section>
+  )}
 
   {/* Optional Upcoming Product Lines — Frosted Glass Ledger */}
   {showUpcoming && (
@@ -286,8 +373,61 @@ const showUpcoming = Boolean(home.mostrarProximosLanzamientos && upcomingProduct
     </section>
   )}
 
-  {/* Closing Glass CTA Band */}
-  <section class={showUpcoming ? 'ec-band-abyss' : 'bg-void'}>
+  {/* Commercial FAQ Section — Clean Editorial Split (Zero Extra CTA Clutter) */}
+  {hasFaqs && (
+    <section id="preguntas-frecuentes" class={`${showUpcoming ? 'ec-band-abyss' : 'bg-void'} scroll-mt-24 border-b border-hairline`}>
+      <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-4">
+            <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+              {home.faqTitulo || 'Preguntas frecuentes antes de partir'}
+            </h2>
+            {home.faqSubtitulo && (
+              <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+                {home.faqSubtitulo}
+              </p>
+            )}
+          </div>
+
+          <div class="lg:col-span-8">
+            <div class="ec-glass-panel divide-y divide-hairline overflow-hidden rounded-2xl">
+              {faqs.map((faq, idx) => (
+                <details class="ec-faq-item group" open={idx === 0}>
+                  <summary class="flex cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-ink/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-corona-bright">
+                    <h3 class="font-display text-base font-semibold leading-snug text-ink">
+                      {faq.pregunta}
+                    </h3>
+                    <span class="ec-glass-chip flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-corona-bright">
+                      <svg
+                        class="ec-faq-chevron h-4 w-4"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4 6.25L8 10.25L12 6.25"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </summary>
+                  <div class="px-6 pb-5 text-sm leading-relaxed text-ink-muted max-w-[68ch]">
+                    {faq.respuesta}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {/* Single Closing Conversion Band */}
+  <section class={hasFaqs ? (showUpcoming ? 'bg-void' : 'ec-band-abyss') : showUpcoming ? 'ec-band-abyss' : 'bg-void'}>
     <div class="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22 lg:px-8">
       <div class="ec-glass-cta flex flex-col justify-between gap-8 rounded-2xl p-8 sm:p-11 lg:flex-row lg:items-center">
         <div class="max-w-2xl">

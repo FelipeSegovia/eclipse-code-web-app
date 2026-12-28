@@ -1,14 +1,43 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAboutContent } from '@/lib/content';
+import { getAboutContent, getSiteConfig } from '@/lib/content';
 
-const about = await getAboutContent();
+const [about, siteConfig] = await Promise.all([
+  getAboutContent(),
+  getSiteConfig(),
+]);
+
+const siteOrigin = (Astro.site?.toString() || 'https://eclipsecode.cl').replace(/\/$/, '');
+
+const aboutSchemas: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${siteOrigin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Nosotros', item: `${siteOrigin}/nosotros` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `Sobre ${siteConfig.nombreMarca}`,
+    description: about.introduccion,
+    url: `${siteOrigin}/nosotros`,
+    inLanguage: 'es-CL',
+    mainEntity: {
+      '@id': `${siteOrigin}/#organization`,
+    },
+  },
+];
 ---
 
 <BaseLayout
-  title="Nosotros"
+  title="Sobre EclipseCode — Consultoría y Desarrollo de Software a Medida en Chile"
+  exactTitle={true}
   description={about.introduccion}
   currentPath="/nosotros"
+  structuredData={aboutSchemas}
 >
   <section class="ec-subpage-atmosphere border-b border-hairline">
     <div class="relative z-10 mx-auto max-w-6xl px-4 pt-28 pb-14 sm:px-6 sm:pt-34 sm:pb-18 lg:px-8">
@@ -80,7 +109,7 @@ const about = await getAboutContent();
             href="/productos"
             class="ec-btn ec-btn-white inline-flex items-center rounded-xl px-5 py-2.5 text-sm font-semibold"
           >
-            Ver productos
+            Ver plataformas
           </a>
           <a
             href="/contacto"

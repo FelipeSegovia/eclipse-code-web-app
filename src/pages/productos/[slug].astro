@@ -16,12 +16,83 @@ interface Props {
 
 const { product } = Astro.props;
 const isAvailable = product.estado === 'disponible';
+const siteOrigin = (Astro.site?.toString() || 'https://eclipsecode.cl').replace(/\/$/, '');
+
+const seoTitleMap: Record<string, string> = {
+  'agiliza-tu-matricula':
+    'AgilizaTuMatrícula — Software de Matrícula Online para Escuelas de Lenguaje en Chile | EclipseCode',
+  'pequenos-pasos':
+    'Pequeños pasos — Agenda Online y Ficha Clínica para Educadoras Diferenciales en Chile | EclipseCode',
+};
+
+const seoTitle =
+  seoTitleMap[product.slug] ||
+  `${product.nombre} — ${product.categoriaNombre} en Chile | EclipseCode`;
+
+const rasterOgImage =
+  product.imagenPortada && !product.imagenPortada.toLowerCase().endsWith('.svg')
+    ? product.imagenPortada
+    : product.posterVideo || '/og-eclipsecode.png';
+
+const productSchemas: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${siteOrigin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Productos', item: `${siteOrigin}/productos` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: product.nombre,
+        item: `${siteOrigin}/productos/${product.slug}`,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: product.nombre,
+    description: product.resumenCorto,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'es-CL',
+    url: `${siteOrigin}/productos/${product.slug}`,
+    ...(isAvailable && product.urlExterna ? { sameAs: product.urlExterna } : {}),
+    image: `${siteOrigin}${rasterOgImage.startsWith('/') ? '' : '/'}${rasterOgImage}`,
+    provider: {
+      '@id': `${siteOrigin}/#organization`,
+    },
+    areaServed: {
+      '@type': 'Country',
+      name: 'Chile',
+    },
+    ...(product.publicoObjetivo
+      ? {
+          audience: {
+            '@type': 'BusinessAudience',
+            audienceType: product.publicoObjetivo,
+          },
+        }
+      : {}),
+    ...(product.caracteristicas.length > 0
+      ? {
+          featureList: product.caracteristicas.map((c) => `${c.titulo}: ${c.descripcion}`),
+        }
+      : {}),
+  },
+];
 ---
 
 <BaseLayout
-  title={product.nombre}
+  title={seoTitle}
+  exactTitle={true}
   description={product.resumenCorto}
   currentPath={`/productos/${product.slug}`}
+  ogImage={rasterOgImage}
+  ogImageAlt={product.imagenAlt}
+  productContext={{ name: product.nombre, slug: product.slug }}
+  structuredData={productSchemas}
 >
   {/* Breadcrumb + Header */}
   <section class="ec-subpage-atmosphere border-b border-hairline">
@@ -42,7 +113,7 @@ const isAvailable = product.estado === 'disponible';
             {isAvailable ? (
               <span class="inline-flex items-center gap-1.5 rounded-full border border-corona/35 bg-corona/15 px-2.5 py-1 text-xs font-medium text-corona-bright">
                 <span class="ec-status-dot h-1.5 w-1.5 rounded-full bg-corona-bright shadow-[0_0_8px_#F4C56A]" aria-hidden="true" />
-                Disponible
+                Disponible en Chile
               </span>
             ) : (
               <span class="ec-glass-chip rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted">
@@ -67,7 +138,7 @@ const isAvailable = product.estado === 'disponible';
 
           {product.publicoObjetivo && (
             <p class="mt-4 text-sm text-ink-muted">
-              <span class="font-medium text-ink">Público objetivo:</span> {product.publicoObjetivo}
+              <span class="font-medium text-ink">Diseñado para:</span> {product.publicoObjetivo}
             </p>
           )}
 
@@ -86,7 +157,7 @@ const isAvailable = product.estado === 'disponible';
               </a>
             ) : (
               <a
-                href="/contacto"
+                href={`/contacto?producto=${product.slug}`}
                 class="ec-btn ec-btn-white inline-flex items-center rounded-xl px-5 py-3 text-sm font-semibold"
               >
                 Recibir aviso de lanzamiento
@@ -94,10 +165,10 @@ const isAvailable = product.estado === 'disponible';
             )}
 
             <a
-              href="/contacto"
+              href={`/contacto?producto=${product.slug}`}
               class="ec-btn ec-btn-glass inline-flex items-center rounded-xl px-5 py-3 text-sm font-medium"
             >
-              Consultar con EclipseCode
+              Solicitar demo sin costo
             </a>
           </div>
         </div>
@@ -134,7 +205,7 @@ const isAvailable = product.estado === 'disponible';
     <section class="ec-band-abyss border-b border-hairline">
       <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <h2 class="font-display text-2xl font-bold text-ink">
-          Capacidades principales
+          Capacidades principales de {product.nombre}
         </h2>
 
         <div class="ec-glass-panel mt-8 grid divide-y divide-hairline overflow-hidden rounded-2xl md:grid-cols-2 md:divide-x md:divide-y-0">
@@ -163,14 +234,36 @@ const isAvailable = product.estado === 'disponible';
           ) : (
             <p class="text-sm text-ink-muted">{product.resumenCorto}</p>
           )}
+
+          {product.videoCatalogo && (
+            <div class="mt-10 border-t border-hairline pt-8">
+              <h2 class="font-display text-xl font-bold text-ink">
+                Demostración en video de {product.nombre}
+              </h2>
+              <p class="mt-2 text-sm text-ink-muted">
+                Recorrido rápido por la experiencia real de uso desde celular y panel administrativo.
+              </p>
+              <div class="ec-glass-panel mt-5 inline-block overflow-hidden rounded-2xl p-3">
+                <video
+                  class="aspect-[9/16] w-full max-w-[18.5rem] rounded-xl bg-black"
+                  aria-label={`Demostración de ${product.nombre}`}
+                  src={product.videoCatalogo}
+                  poster={product.posterVideo || undefined}
+                  preload="none"
+                  controls
+                  playsinline
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         <aside class="lg:col-span-5">
-          <div class="sticky top-26 space-y-6">
+          <div class="sticky top-26">
             {product.beneficiosClave.length > 0 && (
               <div class="ec-glass-panel rounded-2xl p-6">
                 <h2 class="font-display text-lg font-semibold text-ink">
-                  Resultados para tu equipo
+                  Resultados para tu operación
                 </h2>
                 <ul class="mt-4 space-y-3 text-sm leading-relaxed text-ink-muted">
                   {product.beneficiosClave.map((benefit) => (
@@ -182,38 +275,6 @@ const isAvailable = product.estado === 'disponible';
                 </ul>
               </div>
             )}
-
-            <div class="ec-glass-cta rounded-2xl p-6">
-              <h3 class="font-display text-base font-semibold text-ink">
-                {isAvailable ? '¿Listo para conocer la plataforma?' : '¿Quieres participar en el lanzamiento?'}
-              </h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                {isAvailable
-                  ? 'Accede al sitio dedicado del producto o coordina una conversación directa con nuestro equipo.'
-                  : 'Déjanos tus datos en la página de contacto y te avisaremos apenas abra el acceso.'}
-              </p>
-              <div class="mt-5 flex flex-wrap gap-3">
-                {isAvailable && product.urlExterna && (
-                  <a
-                    href={product.urlExterna}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="ec-btn ec-btn-corona inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium"
-                  >
-                    <span>{product.textoBotonExterno}</span>
-                    <svg class="ec-external-arrow h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </a>
-                )}
-                <a
-                  href="/contacto"
-                  class="ec-btn ec-btn-glass inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium"
-                >
-                  Ir a contacto
-                </a>
-              </div>
-            </div>
           </div>
         </aside>
       </div>
